@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harvest Newsletter</title>
+<meta name="claude:search" content="Monthly editor for the Harvest Buffet team newsletter: fill in the MVP, Player in the Spotlight, Rising Star, celebrations wall and the competition chart, plus one badge page per person. The A4 preview updates as you type and everything exports as a PDF to print or share. Works like an internal staff bulletin or employee recognition certificate maker.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Public+Sans:ital,wght@0,300;0,500;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eceae7,#17181a);--panel:light-dark(#ffffff,#212326);--ink:light-dark(#1d1d1f,#ececee);--mute:light-dark(#6b6b70,#9b9ba3);--line:light-dark(#dedcd8,#33363a);--red:#93001c;--field:light-dark(#f7f6f4,#2a2c30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button,input,textarea,select{font:inherit;color:inherit}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--red);color:#fff}
+.top h1{margin:0;font-size:19px;font-weight:800;letter-spacing:.2px}
+.top h1 small{font-weight:500;opacity:.75;font-size:13px;margin-left:8px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:40px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:14px}
+.btn:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #d4304d;outline-offset:2px}
+.top .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+.top .btn.main{background:#fff;color:var(--red);border-color:#fff}
+.btn:disabled{opacity:.55;cursor:wait}
+#status{font-size:12.5px;opacity:.85}
+.wrap{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0;min-height:calc(100vh - 60px)}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+  <h1>Harvest Newsletter <small>monthly editor</small></h1>
+  <div class="acts">
+    <span id="status"></span>
+    <button class="btn" id="b-backup" type="button">Backup .json</button>
+    <label class="btn" for="f-import" style="display:inline-flex;align-items:center">Load backup</label>
+    <input type="file" id="f-import" accept=".json,application/json" hidden>
+    <button class="btn main" id="b-pdf" type="button">Export PDF</button>
+  </div>
+</header>
+
+<style>
+.ed{background:var(--panel);border-right:1px solid var(--line);padding:14px 14px 80px;height:calc(100vh - 60px);overflow-y:auto;position:sticky;top:60px}
+@media(max-width:900px){.ed{height:auto;position:static;border-right:0}}
+.tabs{display:flex;gap:6px;margin-bottom:12px}
+.tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:700}
+.tabs button[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--red)}
+details.sec{border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--panel)}
+details.sec>summary{cursor:pointer;padding:12px 14px;font-weight:700;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.sec>summary::after{content:"+";font-weight:400;font-size:20px;color:var(--mute)}
+details.sec[open]>summary::after{content:"–"}
+.sec .in{padding:0 14px 14px;display:grid;gap:10px}
+.ed label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--mute)}
+.ed input[type=text],.ed input[type=month],.ed input[type=number],.ed textarea,.ed select{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-weight:400}
+.ed textarea{resize:vertical;min-height:70px;line-height:1.4}
+.hint{font-size:12.5px;color:var(--mute);margin:0}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:8px;background:var(--field)}
+.item .head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.item .head b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{min-height:36px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:13px;font-weight:600}
+.mini.del{color:#c0172f}
+.add{min-height:42px;border:1px dashed var(--mute);border-radius:10px;background:transparent;cursor:pointer;font-weight:700}
+.ed input[type=text].tight,.ed select.tight{padding:7px 8px}
+.mrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1.2fr) auto;gap:6px;align-items:center}
+.photo-row{display:flex;gap:10px;align-items:center}
+.photo-row .th{width:64px;height:76px;border-radius:8px;background:#ccc center/cover;flex:none}
+input[type=range]{width:100%;accent-color:var(--red)}
+.badges-tools{display:flex;flex-wrap:wrap;gap:6px}
+</style>
+<div class="wrap">
+<aside class="ed" id="editor">
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="t-p1" aria-selected="true">Page 1</button>
+    <button type="button" role="tab" id="t-bd" aria-selected="false">Badges (<span id="bcount">0</span>)</button>
+  </div>
+
+  <div id="panel-p1">
+    <details class="sec" open><summary>Month and MVP</summary><div class="in">
+      <label class="f">Edition month<input type="month" id="f-month" data-k="month"></label>
+      <label class="f">MVP of the month<input type="text" id="f-mvp" data-k="mvp.name"></label>
+      <label class="f">Quotes (one per line)<textarea id="f-quotes" data-k="mvp.quotes" rows="3"></textarea></label>
+    </div></details>
+
+    <details class="sec" open><summary>Player in the Spotlight</summary><div class="in">
+      <label class="f">Name<input type="text" id="f-spot" data-k="spot.name"></label>
+      <div class="photo-row">
+        <div class="th" id="photo-th"></div>
+        <div style="display:grid;gap:6px;flex:1">
+          <label class="btn" for="f-photo" style="text-align:center">Change photo</label>
+          <input type="file" id="f-photo" accept="image/*" hidden>
+          <p class="hint" id="photo-msg">Drag a photo here or click.</p>
+        </div>
+      </div>
+      <label class="f">Photo vertical position<input type="range" id="f-py" min="0" max="100" data-k="spot.photoY"></label>
+      <label class="f">Photo zoom<input type="range" id="f-pz" min="100" max="220" data-k="spot.photoZoom"></label>
+      <label class="f"><span><span class="nm">Name</span>'s hobbies</span><textarea id="f-hob" data-k="spot.hobbies" rows="5"></textarea></label>
+      <label class="f"><span><span class="nm">Name</span>'s dream job</span><textarea id="f-dream" data-k="spot.dream" rows="5"></textarea></label>
+      <label class="f"><span>More about <span class="nm">Name</span></span><textarea id="f-more" data-k="spot.more" rows="5"></textarea></label>
+    </div></details>
+
+    <details class="sec"><summary>Rising Star Award</summary><div class="in">
+      <label class="f">Name<input type="text" id="f-rs" data-k="rising.name"></label>
+      <label class="f">Line<input type="text" id="f-rst" data-k="rising.text"></label>
+    </div></details>
+
+    <details class="sec" open><summary>Celebrations wall</summary><div class="in">
+      <label class="f">Title<input type="text" id="f-mt" data-k="mural.title"></label>
+      <div id="mural-list" style="display:grid;gap:6px"></div>
+      <button type="button" class="add" id="b-madd">+ Add person</button>
+      <p class="hint">For "Birthday", type the date as dd/mm (12/12 becomes 12th Dec). For "Work anniv.", type something like "2 years". The wall resizes itself to fit everyone.</p>
+      <label class="f">Extra message (optional, use **bold**)<textarea id="f-mn" data-k="mural.note" rows="3"></textarea></label>
+    </div></details>
+
+    <details class="sec" open><summary>Talking Point Bottle Competition</summary><div class="in">
+      <label class="f">Chart title<input type="text" id="f-ct" data-k="chart.title"></label>
+      <label class="f">Paste from Excel (Name ↹ Points)<textarea id="f-cr" data-k="chart.raw" rows="8" style="font-family:ui-monospace,monospace;font-size:14px"></textarea></label>
+      <label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" id="f-cs" data-k="chart.sort" style="width:20px;height:20px;accent-color:var(--red)"> Sort from highest to lowest</label>
+      <p class="hint">Select the two columns in Excel, Ctrl+C, paste here. The chart updates by itself.</p>
+    </div></details>
+  </div>
+
+  <div id="panel-bd" hidden>
+    <details class="sec"><summary>Paste several from Excel</summary><div class="in">
+      <p class="hint">Columns in this order: Name · Birthday (dd/mm) · Since · Badges earned · Badge title · Quote · Given by · Badge date (dd/mm/yyyy). A header row is ignored.</p>
+      <textarea id="f-bpaste" rows="5" style="font-family:ui-monospace,monospace;font-size:14px"></textarea>
+      <div class="badges-tools">
+        <button type="button" class="mini" id="b-bappend">Add to the end</button>
+        <button type="button" class="mini del" id="b-breplace">Replace all</button>
+      </div>
+    </div></details>
+    <div id="badge-list" style="display:grid;gap:8px"></div>
+    <button type="button" class="add" id="b-badd" style="width:100%;margin-top:8px">+ New badge page</button>
+    <p class="hint" style="margin-top:8px">A new page copies "given by" and the date from the last one, to save time.</p>
+  </div>
+</aside>
+
+<style>
+.pv{padding:18px 16px 60px;display:flex;flex-direction:column;align-items:center;gap:18px}
+.pv .cap{font-size:12.5px;color:var(--mute);align-self:stretch;text-align:center}
+.sheet{position:relative;box-shadow:0 2px 14px rgba(0,0,0,.18);background:#fff;flex:none}
+.sheet>.page{position:absolute;top:0;left:0;transform-origin:0 0}
+.sheet .num{position:absolute;top:-16px;right:0;font-size:11px;color:var(--mute)}
+</style>
+<main class="pv" id="preview">
+  <p class="cap">A4 preview · <span id="pcount"></span></p>
+  <div id="sheets" style="display:contents"></div>
+</main>
+</div>
+
+<style>
+/* ===== Newsletter pages: fixed A4 at 96dpi, plain colours so the PDF capture matches ===== */
+.page{width:794px;height:1123px;background:#fff;color:#3a3a3a;overflow:hidden;font-family:"Open Sans",Arial,sans-serif;display:flex;flex-direction:column}
+.p1{padding:0 30px}
+.p1 .mast{display:flex;justify-content:space-between;align-items:flex-end;padding:26px 2px 12px;border-bottom:2px solid #93001c}
+.p1 .mast h1{margin:0;white-space:nowrap;font:300 56px/0.95 "Public Sans",Arial,sans-serif;letter-spacing:3px;color:#3a3a3a}
+.p1 .mast .sub{font:600 11.5px "Public Sans",Arial,sans-serif;letter-spacing:2.5px;color:#93001c;margin-top:8px}
+.p1 .mast .date{font:800 13px "Public Sans",Arial,sans-serif;letter-spacing:2px;color:#93001c;border:1.5px solid #93001c;border-radius:20px;padding:6px 14px;margin-bottom:4px;white-space:nowrap}
+.p1 .mvp{position:relative;margin-top:16px;background:#93001c;border-radius:18px;color:#fff;text-align:center;padding:16px 28px 18px;font-family:"Public Sans",Arial,sans-serif;overflow:hidden}
+.p1 .mvp .bg{position:absolute;color:#a3001f;font-size:150px;line-height:1}
+.p1 .mvp small{position:relative;display:block;font-size:12.5px;font-weight:700;letter-spacing:3px;color:#f2b9c5}
+.p1 .mvp .who{position:relative;font-size:40px;font-weight:800;line-height:1.1;margin:4px 0 8px}
+.p1 .mvp .q{position:relative;font-size:15.5px;font-style:italic;font-weight:500;line-height:1.5;color:#fbe3e8}
+.p1 .spt{display:flex;align-items:baseline;gap:12px;margin:18px 2px 12px;font-family:"Public Sans",Arial,sans-serif}
+.p1 .spt small{font-size:12.5px;font-weight:700;letter-spacing:3px;color:#93001c}
+.p1 .spt b{font-size:30px;font-weight:800;color:#333;line-height:1}
+.p1 .spt i{flex:1;height:1px;background:#e2e2e2;align-self:center}
+.p1 .cols{flex:1;display:grid;grid-template-columns:392px 1fr;gap:26px;min-height:0}
+.p1 .lc{display:flex;flex-direction:column;justify-content:space-between;padding:2px 0 16px;min-height:0;overflow:hidden}
+.p1 .lc h3{margin:0 0 5px;font:700 18px "Public Sans",Arial,sans-serif;color:#93001c}
+.p1 .lc p{margin:0;font-size:14px;line-height:1.5;color:#4a4a4a;white-space:pre-line}
+.p1 .rc{display:flex;flex-direction:column;gap:8px;min-height:0;padding-bottom:16px}
+.p1 .ph{width:100%;height:198px;border-radius:16px;background:#ddd center/cover no-repeat;flex:none}
+.p1 .rs{position:relative;background:#f7e6ea;border-radius:14px;text-align:center;padding:9px 12px 10px;overflow:hidden;font-family:"Public Sans",Arial,sans-serif;flex:none}
+.p1 .rs .st{position:absolute;color:#eecbd3;font-size:14px}
+.p1 .rs h4{margin:0;color:#c0102f;font-size:12px;font-weight:700;letter-spacing:2.5px;position:relative}
+.p1 .rs .n{color:#93001c;font-weight:800;font-size:22px;margin-top:2px;position:relative;line-height:1.15}
+.p1 .rs .t{color:#c0102f;font-style:italic;font-size:12px;margin-top:2px;position:relative;font-family:"Open Sans",Arial,sans-serif}
+.p1 .mu{flex:1;border:1.5px solid #f0dde2;border-radius:14px;padding:9px 10px 10px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.p1 .mu h4{margin:0 0 7px;text-align:center;color:#93001c;font:700 12px "Public Sans",Arial,sans-serif;letter-spacing:2.5px}
+.p1 .mu{--k:1;--c:2}
+.p1 .mg{display:grid;grid-template-columns:repeat(var(--c),minmax(0,1fr));gap:calc(5px*var(--k)) calc(6px*var(--k));align-content:start}
+.p1 .gl{grid-column:1/-1;font:700 calc(9.5px*var(--k)) "Public Sans",Arial,sans-serif;letter-spacing:1.5px;color:#b07885;margin-top:calc(3px*var(--k))}
+.p1 .gl:first-child{margin-top:0}
+.p1 .chip{display:flex;gap:calc(7px*var(--k));align-items:center;background:#faf1f3;border-radius:calc(9px*var(--k));padding:calc(5px*var(--k)) calc(8px*var(--k));line-height:1.15}
+.p1 .chip svg{flex:none;width:calc(17px*var(--k));height:calc(17px*var(--k))}
+.p1 .chip b{display:block;color:#93001c;font:700 calc(12.5px*var(--k)) "Public Sans",Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p1 .chip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#7a5560;font-size:calc(10.5px*var(--k))}
+.p1 .note{margin:7px 0 0;text-align:center;color:#c0102f;font-style:italic;font-size:11.5px;line-height:1.35}
+.p1 .ch{background:#f4f4f4;border-radius:18px;height:212px;flex:none;margin-bottom:26px;padding:14px 18px 0;position:relative}
+.p1 .ch h4{margin:0 0 0 2px;font:800 17px/1.2 "Public Sans",Arial,sans-serif;color:#333;position:relative;z-index:2}
+.p1 .ch h4 span{font-weight:500;color:#888;font-size:13px;margin-left:6px}
+.p1 .plot{position:absolute;left:52px;right:20px;top:56px;height:96px}
+.p1 .tick{position:absolute;left:-42px;width:30px;text-align:right;font-size:11.5px;color:#9a9a9a;transform:translateY(-50%)}
+.p1 .grid{position:absolute;left:0;right:0;height:1px;background:#e3e3e3}
+.p1 .base{position:absolute;left:0;right:0;bottom:0;height:1.5px;background:#c9c9c9}
+.p1 .bars{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:space-around}
+.p1 .slot{flex:1;display:flex;justify-content:center;align-items:flex-end;height:100%;position:relative}
+.p1 .bar{background:#c0102f;width:52%;border-radius:6px 6px 0 0;position:relative}
+.p1 .slot:first-child .bar{background:#93001c}
+.p1 .val{position:absolute;bottom:100%;left:0;right:0;text-align:center;font:700 11.5px "Public Sans",Arial,sans-serif;color:#93001c;margin-bottom:3px}
+.p1 .lab{position:absolute;top:100%;left:50%;margin-top:7px;white-space:nowrap;font-size:12.5px;color:#444;transform-origin:100% 50%;transform:translateX(-100%) rotate(-35deg)}
+
+.bp{align-items:center;font-family:"Public Sans",Arial,sans-serif;padding-top:40px}
+.bp .btop{width:734px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;letter-spacing:2.5px;color:#93001c;margin-bottom:12px}
+.bp .hd{position:relative;width:734px;height:220px;background:#93001c;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bp .wm{position:absolute;color:#a1001f;font-weight:800;line-height:1;white-space:nowrap}
+.bp .hd small{position:relative;color:#f2b9c5;font-size:12.5px;font-weight:700;letter-spacing:3px;margin-bottom:8px}
+.bp .hd h2{position:relative;margin:0;white-space:nowrap;color:#fff;font-weight:800;line-height:1;text-align:center;padding:0 24px;letter-spacing:1px}
+.bp .stats{width:734px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:14px}
+.bp .stat{background:#f6f6f6;border-radius:16px;padding:16px 10px 14px;display:flex;flex-direction:column;align-items:center;gap:3px}
+.bp .stat .ic{width:44px;height:44px;border-radius:50%;background:#f7e6ea;display:flex;align-items:center;justify-content:center;margin-bottom:6px}
+.bp .stat svg{width:22px;height:24px}
+.bp .stat small{color:#93001c;font-weight:700;font-size:11px;letter-spacing:2px}
+.bp .stat span{font-size:18px;font-weight:600;color:#333}
+.bp .lb{width:734px;display:flex;align-items:center;gap:14px;color:#93001c;font-weight:700;font-size:12.5px;letter-spacing:3px;margin:22px 0 10px}
+.bp .lb i{flex:1;height:1px;background:#ecc8d0}
+.bp .card{position:relative;width:734px;height:420px;background:#f6f6f6;border-radius:24px;padding:34px 44px 30px;display:flex;flex-direction:column;overflow:hidden}
+.bp .card .qm{position:absolute;left:30px;top:6px;font:800 170px/1 Georgia,serif;color:#f0d3da}
+.bp .card h3{position:relative;margin:0;align-self:center;color:#fff;background:#93001c;border-radius:30px;padding:9px 24px;font-size:17px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+.bp .card .qt{position:relative;flex:1;display:flex;align-items:center;justify-content:center;font-family:"Open Sans",Arial,sans-serif;font-size:22px;line-height:1.55;color:#3a3a3a;text-align:center;padding:0 10px}
+.bp .card .sig{display:flex;justify-content:flex-end;align-items:center;gap:12px}
+.bp .card .sig i{width:34px;height:2px;background:#c0102f}
+.bp .card .by{color:#93001c;font-weight:800;font-size:16px;text-align:right}
+.bp .card .on{color:#8a6a72;font-weight:600;font-size:12.5px;text-align:right;margin-top:2px}
+.bp .ku{width:734px;margin-top:14px;background:#93001c;border-radius:18px;padding:16px 26px;display:flex;gap:18px;align-items:center;color:#fff}
+.bp .ku .s{width:42px;height:42px;border-radius:50%;background:#a8122f;display:flex;align-items:center;justify-content:center;font-size:22px;color:#fff;flex:none}
+.bp .ku b{display:block;font-size:15.5px;font-weight:800;letter-spacing:.5px}
+.bp .ku span{font-size:12.5px;color:#f6cdd6;display:block;margin-top:3px;font-family:"Open Sans",Arial,sans-serif}
+.bp .ft{width:734px;display:flex;align-items:center;gap:14px;margin-top:auto;margin-bottom:34px;color:#93001c;font-weight:800;font-size:13px;letter-spacing:3px}
+.bp .ft i{flex:1;height:1px;background:#ecc8d0}
+#stage{position:fixed;left:-20000px;top:0;width:794px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+#modal .box{background:var(--panel);color:var(--ink);border-radius:14px;padding:20px;max-width:420px;width:100%}
+#modal .box p{margin:0 0 14px}
+.bar-prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-bottom:14px}
+.bar-prog i{display:block;height:100%;background:var(--red);width:0%}
+</style>
+<div id="stage" aria-hidden="true"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="box"><p id="m-text"></p><div class="bar-prog" id="m-prog"><i></i></div><button class="btn" id="m-ok" type="button">Ok</button></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script>
+{
+const KEY='harvest-newsletter-v1';
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DEF={
+  month:'2026-12',
+  mvp:{name:'Team Member',quotes:'Always working hard\nGreat attitude and always with a smile\nA true star'},
+  spot:{name:'Alex',photoY:40,photoZoom:100,photoId:'',
+    hobbies:"Write the team member's hobbies here. A few sentences about what they like to do outside work.",
+    dream:"Write their dream job here. What they want to do in the future and why.",
+    more:"Write a bit more about them here: where they are from, fun facts, favourite food or coffee."},
+  rising:{name:'Team Member',text:'Keeps taking new challenges every day!'},
+  mural:{title:'CELEBRATING THIS MONTH',note:'',items:[
+    {name:'Name One',type:'birthday',detail:'05/12'},
+    {name:'Name Two',type:'anniversary',detail:'2 years'}]},
+  chart:{title:'Talking Point Bottle Competition\n(points)',sort:true,raw:'Name A\t40\nName B\t30\nName C\t20\nName D\t10'},
+  badges:[
+    {name:'Team Member',bday:'01/01',since:'01/01/2025',count:'1',title:'Taking good care',quote:'Write the message that came with the badge here.',by:'Manager Name',on:'01/12/2026'}]
+};
+const clone=o=>JSON.parse(JSON.stringify(o));
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+const ord=d=>{d=+d;const t=d%100;if(t>=11&&t<=13)return d+'th';return d+({1:'st',2:'nd',3:'rd'}[d%10]||'th')};
+function dmy(s){s=String(s||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return{d:+m[3],m:+m[2],y:+m[1]};m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{2,4}))?/);if(m){let y=m[3]?+m[3]:null;if(y!==null&&y<100)y+=2000;return{d:+m[1],m:+m[2],y}}return null}
+const fmtBday=s=>{const p=dmy(s);return p&&p.m>=1&&p.m<=12?`${ord(p.d)} of ${MONTHS[p.m-1]}`:String(s||'')};
+const fmtOn=s=>{const p=dmy(s);return p&&p.m>=1&&p.m<=12?`${ord(p.d)} of ${MONTHS[p.m-1]}${p.y?' '+p.y:''}`:String(s||'')};
+const quoteIt=s=>{s=String(s).trim();if(!s)return'';return /^["“]/.test(s)?s:`“${s}”`};
+
+let state=clone(DEF);
+let localPhoto='';            // data URL when assets are unavailable (kept only in this browser)
+let photoBlobURL='';
+let dirty=false,dbReady=false,db=null,docRef=null,assets=null,downloads=null;
+
+function merge(base,o){if(!o||typeof o!=='object')return base;for(const k of Object.keys(base)){if(o[k]===undefined)continue;if(Array.isArray(base[k]))base[k]=Array.isArray(o[k])?o[k]:base[k];else if(base[k]&&typeof base[k]==='object')merge(base[k],o[k]);else base[k]=o[k]}return base}
+function getP(o,p){return p.split('.').reduce((a,k)=>a?.[k],o)}
+function setP(o,p,v){const ks=p.split('.');const last=ks.pop();ks.reduce((a,k)=>a[k],o)[last]=v}
+
+/* ---------- photo ---------- */
+function photoURL(){if(state.spot.photoId)return'/_blob/'+state.spot.photoId;if(localPhoto)return localPhoto;return''}
+
+/* ---------- chart ---------- */
+function parseChart(raw){const rows=[];for(const line of String(raw||'').split(/\r?\n/)){if(!line.trim())continue;let parts=line.split('\t');if(parts.length<2)parts=line.split(/[;,]\s*/);if(parts.length<2){const m=line.match(/^(.*?)[\s:]+(-?\d+(?:[.,]\d+)?)\s*$/);if(m)parts=[m[1],m[2]]}if(parts.length<2)continue;const name=parts[0].trim();const v=parseFloat(String(parts[parts.length-1]).replace(',','.'));if(!name||isNaN(v))continue;rows.push({name,v})}return rows}
+function niceStep(max){const raw=max/4;const p=10**Math.floor(Math.log10(raw||1));for(const m of[1,2,2.5,5,10])if(m*p>=raw)return m*p;return 10*p}
+function chartHTML(){let rows=parseChart(state.chart.raw);if(state.chart.sort)rows=rows.slice().sort((a,b)=>b.v-a.v);const max=Math.max(1,...rows.map(r=>r.v));const step=niceStep(max);const top=Math.ceil(max/step)*step||step;let ticks='';for(let t=0;t<=top+1e-9;t+=step){const y=(1-t/top)*100;ticks+=`<div class="tick" style="top:${y}%">${+t.toFixed(2)}</div>`+(t>0?`<div class="grid" style="top:${y}%"></div>`:'')}
+  const lf=rows.length>14?10.5:rows.length>10?11.5:12.5;
+  const bars=rows.map(r=>`<div class="slot"><div class="bar" style="height:${Math.max(0,r.v/top*100)}%"><div class="val">${esc(+r.v.toFixed(2))}</div></div><div class="lab" style="font-size:${lf}px">${esc(r.name)}</div></div>`).join('');
+  const t=String(state.chart.title||'').split(/\n/);const main=t[0]||'';const rest=t.slice(1).join(' ');
+  return`<div class="ch"><h4>${esc(main)}${rest?`<span>${esc(rest)}</span>`:''}</h4><div class="plot">${ticks}<div class="base"></div><div class="bars">${bars}</div></div></div>`}
+
+/* ---------- icons ---------- */
+const IC={
+ cake:'<svg viewBox="0 0 24 28"><g fill="#93001c"><rect x="2" y="14" width="20" height="5" rx="1"/><rect x="1" y="20" width="22" height="7" rx="1"/><rect x="5.5" y="8" width="1.6" height="5"/><rect x="11.2" y="8" width="1.6" height="5"/><rect x="16.9" y="8" width="1.6" height="5"/><ellipse cx="6.3" cy="5.5" rx="1.2" ry="2"/><ellipse cx="12" cy="5.5" rx="1.2" ry="2"/><ellipse cx="17.7" cy="5.5" rx="1.2" ry="2"/></g></svg>',
+ clock:'<svg viewBox="0 0 28 28"><circle cx="14" cy="14" r="12" fill="none" stroke="#93001c" stroke-width="2"/><path d="M14 7v7l5 3" fill="none" stroke="#93001c" stroke-width="2" stroke-linecap="round"/></svg>',
+ ribbon:'<svg viewBox="0 0 28 34"><path d="M8 20 4 32l5-2 3 4 3-10M20 20l4 12-5-2-3 4-3-10" fill="#93001c"/><circle cx="14" cy="13" r="11" fill="#93001c"/><circle cx="14" cy="13" r="6.5" fill="#fff"/></svg>',
+ bday:'<svg viewBox="0 0 24 28"><g fill="#c0102f"><rect x="2" y="14" width="20" height="5" rx="1"/><rect x="1" y="20" width="22" height="7" rx="1"/><rect x="11.2" y="8" width="1.6" height="5"/><ellipse cx="12" cy="5.5" rx="1.4" ry="2.2"/></g></svg>',
+ anniv:'<svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.8.8-5 4.7 1.3 6.7L12 17l-6 3.4 1.3-6.7-5-4.7 6.8-.8z" fill="#c0102f"/></svg>',
+ other:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6-8 11-8 11z" fill="#c0102f"/></svg>'
+};
+
+/* ---------- page renderers ---------- */
+function muralDetail(it,short){if(short){if(it.type==='birthday'){const p=dmy(it.detail);return p&&p.m>=1&&p.m<=12?ord(p.d)+' '+MONTHS[p.m-1].slice(0,3):String(it.detail||'')}return String(it.detail||'')}if(it.type==='birthday'){const p=dmy(it.detail);return'Birthday · '+(p&&p.m>=1&&p.m<=12?ord(p.d)+' '+MONTHS[p.m-1].slice(0,3):String(it.detail||''))}if(it.type==='anniversary'){const d=String(it.detail||'').trim();return d?d+' with Harvest':'Work anniversary'}return String(it.detail||'')}
+function page1(){const s=state,n=s.spot.name||'';
+  const [y,m]=String(s.month||'').split('-');const date=m?`${MONTHS[+m-1].toUpperCase()} ${y}`:'';
+  const quotes=String(s.mvp.quotes||'').split(/\r?\n/).filter(x=>x.trim()).map(q=>`<div>${rich(quoteIt(q))}</div>`).join('');
+  const items=s.mural.items.filter(i=>i.name&&i.name.trim());
+  const chip=(i,sh)=>`<div class="chip">${IC[i.type==='birthday'?'bday':i.type==='anniversary'?'anniv':'other']}<div><b>${esc(i.name)}</b><span>${esc(muralDetail(i,sh))}</span></div></div>`;
+  const dayKey=i=>{const p=dmy(i.detail);return p?p.m*100+p.d:9999};
+  const groups=[['BIRTHDAYS',items.filter(i=>i.type==='birthday').sort((a,b)=>dayKey(a)-dayKey(b))],['WORK ANNIVERSARIES',items.filter(i=>i.type==='anniversary')],['ALSO CELEBRATING',items.filter(i=>i.type!=='birthday'&&i.type!=='anniversary')]].filter(g=>g[1].length);
+  const chips=groups.length>1?groups.map(([t,g])=>`<div class="gl">${t}</div>`+g.map(i=>chip(i,1)).join('')).join(''):items.map(chip).join('');
+  const stars=[[4,18],[90,12],[95,62],[14,70],[80,74],[30,10],[66,14]].map(([x,y2])=>`<span class="st" style="left:${x}%;top:${y2}%">★</span>`).join('');
+  const zoom=+s.spot.photoZoom||100;
+  return`<div class="page p1">
+  <div class="mast"><div><h1>HARVEST BUFFET</h1><div class="sub">THE STAR GOLD COAST · TEAM NEWSLETTER</div></div><div class="date">${esc(date)}</div></div>
+  <div class="mvp"><span class="bg" style="left:-18px;top:-24px">★</span><span class="bg" style="right:-22px;bottom:-56px">★</span><small>MVP OF THE MONTH</small><div class="who">${esc(s.mvp.name)}</div><div class="q">${quotes}</div></div>
+  <div class="spt"><small>PLAYER IN THE SPOTLIGHT</small><b>${esc(n)}</b><i></i></div>
+  <div class="cols">
+    <div class="lc">
+      <div><h3>${esc(n)}'s hobbies</h3><p>${esc(s.spot.hobbies)}</p></div>
+      <div><h3>${esc(n)}'s dream job</h3><p>${esc(s.spot.dream)}</p></div>
+      <div><h3>More about ${esc(n)}</h3><p>${esc(s.spot.more)}</p></div>
+    </div>
+    <div class="rc">
+      <div class="ph" style="${photoURL()?`background-image:url('${esc(photoURL())}')`:''};background-position:50% ${+s.spot.photoY||0}%;background-size:${zoom===100?'cover':zoom+'%'}"></div>
+      <div class="rs">${stars}<h4>RISING STAR AWARD</h4><div class="n">${esc(s.rising.name)}</div><div class="t">${esc(s.rising.text)}</div></div>
+      <div class="mu"><h4>${esc(String(s.mural.title||'').toUpperCase())}</h4><div class="mg">${chips}</div>${s.mural.note?`<p class="note">${rich(s.mural.note).replace(/\n/g,'<br>')}</p>`:''}</div>
+    </div>
+  </div>
+  ${chartHTML()}
+</div>`}
+function badgePage(b){const name=String(b.name||'').toUpperCase();const len=Math.max(4,name.length);const fs=Math.min(78,Math.floor(660/(len*0.72)));
+  return`<div class="page bp">
+  <div class="btop"><span>HARVEST BUFFET</span><span>THE STAR GOLD COAST</span></div>
+  <div class="hd"><span class="wm" style="font-size:110px;left:-10px;top:-14px">HARVEST</span><span class="wm" style="font-size:110px;left:400px;top:128px">HARVEST</span><small>TEAM RECOGNITION</small><h2 style="font-size:${fs}px">${esc(name)}</h2></div>
+  <div class="stats">
+    <div class="stat"><div class="ic">${IC.cake}</div><small>BIRTHDAY</small><span>${esc(fmtBday(b.bday))}</span></div>
+    <div class="stat"><div class="ic">${IC.clock}</div><small>SINCE</small><span>${esc(b.since)}</span></div>
+    <div class="stat"><div class="ic">${IC.ribbon}</div><small>BADGES EARNED</small><span>${esc(b.count)}</span></div>
+  </div>
+  <div class="lb">LATEST BADGE<i></i></div>
+  <div class="card"><span class="qm">“</span><h3>${esc(b.title)}</h3><div class="qt"><div>${rich(String(b.quote||'').trim().replace(/^["“]|["”]$/g,''))}</div></div><div class="sig"><i></i><div><div class="by">${esc(b.by)}</div><div class="on">${esc(fmtOn(b.on))}</div></div></div></div>
+  <div class="ku"><div class="s">★</div><div><b>KEEP UP THE GREAT WORK!</b><span>Your efforts make a difference every day.</span></div></div>
+  <div class="ft"><i></i>✦ THE STAR ✦<i></i></div>
+</div>`}
+function pagesHTML(){return[page1(),...state.badges.map(badgePage)]}
+
+/* mural auto-fit: try bigger text first, more columns, then smaller text, then a shorter photo */
+function fitMural(pg){const mu=pg.querySelector('.mu');if(!mu)return;const ph=pg.querySelector('.ph');const n=mu.querySelectorAll('.chip').length;if(!n)return;
+  const tx=[...mu.querySelectorAll('.chip b,.chip span')];const fits=(strict=true)=>mu.scrollHeight<=mu.clientHeight+1&&(!strict||tx.every(t=>t.scrollWidth<=t.clientWidth+1));
+  const colsFor=k=>n<=2?[1]:n<=6?[2,1]:n<=12?[2,3]:[3,2,4];
+  ph.style.height='';
+  for(const h of[0,170,140,115]){if(h)ph.style.height=h+'px';
+    for(let k=1;k>=.6-1e-9;k-=.05){for(const c of colsFor(k)){mu.style.setProperty('--k',k.toFixed(2));mu.style.setProperty('--c',c);if(fits())return}}}
+  /* last resort: allow cut names (…) at the smallest size */
+  for(const c of[3,4]){mu.style.setProperty('--c',c);if(fits(false))return}
+}
+/* ---------- preview ---------- */
+let scale=.7;
+function fitScale(){const w=$('preview').clientWidth-32;scale=Math.min(1,Math.max(.3,w/794))}
+function renderPreview(){fitScale();const pages=pagesHTML();
+  $('sheets').innerHTML=pages.map((h,i)=>`<div class="sheet" style="width:${794*scale}px;height:${1123*scale}px"><span class="num">${i===0?'Page 1':'Badge · '+esc(state.badges[i-1].name||'no name')}</span>${h.replace('<div class="page','<div style="transform:scale('+scale+')" class="page')}</div>`).join('');
+  document.querySelectorAll('#sheets .p1').forEach(fitMural);
+  $('pcount').textContent=pages.length+(pages.length===1?' page':' pages');
+  $('bcount').textContent=state.badges.length;
+  document.querySelectorAll('.nm').forEach(e=>e.textContent=state.spot.name||'Name');
+  $('photo-th').style.backgroundImage=photoURL()?`url('${photoURL()}')`:'none';
+}
+let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(renderPreview)};
+const pvObs=new ResizeObserver(()=>{const old=scale;fitScale();if(Math.abs(old-scale)>.005)schedule()});pvObs.observe($('preview'));
+
+/* ---------- editor ---------- */
+function fillFields(){document.querySelectorAll('#editor [data-k]').forEach(el=>{const v=getP(state,el.dataset.k);if(el.type==='checkbox')el.checked=!!v;else el.value=v??''})}
+function muralEditor(){$('mural-list').innerHTML=state.mural.items.map((it,i)=>`<div class="mrow">
+  <input type="text" class="tight" id="m-n-${i}" data-m="${i}" data-f="name" placeholder="Name" value="${esc(it.name)}">
+  <select class="tight" id="m-t-${i}" data-m="${i}" data-f="type"><option value="birthday"${it.type==='birthday'?' selected':''}>Birthday</option><option value="anniversary"${it.type==='anniversary'?' selected':''}>Work anniv.</option><option value="other"${it.type==='other'?' selected':''}>Other</option></select>
+  <input type="text" class="tight" id="m-d-${i}" data-m="${i}" data-f="detail" placeholder="${it.type==='birthday'?'dd/mm':it.type==='anniversary'?'2 years':'text'}" value="${esc(it.detail)}">
+  <button type="button" class="mini del" data-mdel="${i}" aria-label="Remove">✕</button></div>`).join('')}
+const BF=[['name','Name','text'],['bday','Birthday (dd/mm)','text'],['since','Since','text'],['count','Badges earned','text'],['title','Badge title','text'],['quote','Quote','area'],['by','Given by','text'],['on','Badge date (dd/mm/yyyy)','text']];
+let openBadge=-1;
+function badgeEditor(){$('badge-list').innerHTML=state.badges.map((b,i)=>`<details class="item" ${openBadge===i?'open':''} data-bi="${i}"><summary class="head" style="cursor:pointer;list-style:none"><b>${i+1}. ${esc(b.name||'no name')}</b><span style="display:flex;gap:4px">
+  <button type="button" class="mini" data-bup="${i}" aria-label="Move up">↑</button><button type="button" class="mini" data-bdup="${i}">Duplicate</button><button type="button" class="mini del" data-bdel="${i}">Delete</button></span></summary>
+  <div style="display:grid;gap:8px;margin-top:8px">
+  <div class="row">${BF.filter(f=>f[2]==='text'&&['name','bday','since','count'].includes(f[0])).map(([k,l])=>`<label class="f">${l}<input type="text" id="b-${k}-${i}" data-b="${i}" data-f="${k}" value="${esc(b[k])}"></label>`).join('')}</div>
+  <label class="f">Badge title<input type="text" id="b-title-${i}" data-b="${i}" data-f="title" value="${esc(b.title)}"></label>
+  <label class="f">Quote<textarea id="b-quote-${i}" data-b="${i}" data-f="quote" rows="3">${esc(b.quote)}</textarea></label>
+  <div class="row"><label class="f">Given by<input type="text" id="b-by-${i}" data-b="${i}" data-f="by" value="${esc(b.by)}"></label><label class="f">Badge date<input type="text" id="b-on-${i}" data-b="${i}" data-f="on" placeholder="dd/mm/yyyy" value="${esc(b.on)}"></label></div>
+  </div></details>`).join('')}
+function renderEditor(){fillFields();muralEditor();badgeEditor()}
+
+function changed(){dirty=true;schedule();queueSave()}
+$('editor').addEventListener('input',e=>{const t=e.target;
+  if(t.dataset.k){setP(state,t.dataset.k,t.type==='checkbox'?t.checked:(t.type==='range'?+t.value:t.value));changed();return}
+  if(t.dataset.m!==undefined){state.mural.items[+t.dataset.m][t.dataset.f]=t.value;if(t.dataset.f==='type')muralEditor();changed();return}
+  if(t.dataset.b!==undefined){const i=+t.dataset.b;state.badges[i][t.dataset.f]=t.value;if(t.dataset.f==='name'){const s=t.closest('details').querySelector('summary b');s.textContent=`${i+1}. ${t.value||'no name'}`}changed()}
+});
+$('editor').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
+  if(d.mdel!==undefined){state.mural.items.splice(+d.mdel,1);muralEditor();changed()}
+  else if(d.bdel!==undefined){e.preventDefault();askConfirm(`Delete the page for ${state.badges[+d.bdel].name||'no name'}?`,()=>{state.badges.splice(+d.bdel,1);openBadge=-1;badgeEditor();changed()})}
+  else if(d.bdup!==undefined){e.preventDefault();const i=+d.bdup;state.badges.splice(i+1,0,{...clone(state.badges[i]),name:''});openBadge=i+1;badgeEditor();changed();$('b-name-'+(i+1))?.focus()}
+  else if(d.bup!==undefined){e.preventDefault();const i=+d.bup;if(i>0){[state.badges[i-1],state.badges[i]]=[state.badges[i],state.badges[i-1]];openBadge=i-1;badgeEditor();changed()}}
+});
+$('editor').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.bi!==undefined&&d.open)openBadge=+d.dataset.bi},true);
+$('b-madd').onclick=()=>{state.mural.items.push({name:'',type:'birthday',detail:''});muralEditor();changed();$('m-n-'+(state.mural.items.length-1))?.focus()};
+$('b-badd').onclick=()=>{const last=state.badges[state.badges.length-1]||{};state.badges.push({name:'',bday:'',since:'',count:'1',title:last.title||'',quote:'',by:last.by||'',on:last.on||''});openBadge=state.badges.length-1;badgeEditor();changed();$('b-name-'+openBadge)?.focus()};
+function parseBadges(txt){const out=[];for(const line of String(txt).split(/\r?\n/)){if(!line.trim())continue;const c=line.split('\t').map(x=>x.trim().replace(/^"|"$/g,''));if(/^(name|nome)$/i.test(c[0]))continue;out.push({name:c[0]||'',bday:c[1]||'',since:c[2]||'',count:c[3]||'',title:c[4]||'',quote:c[5]||'',by:c[6]||'',on:c[7]||''})}return out}
+$('b-bappend').onclick=()=>{const r=parseBadges($('f-bpaste').value);if(!r.length)return note('No rows found. Copy straight from Excel (tab-separated columns).');state.badges.push(...r);$('f-bpaste').value='';badgeEditor();changed();note(`${r.length} page(s) added.`)};
+$('b-breplace').onclick=()=>{const r=parseBadges($('f-bpaste').value);if(!r.length)return note('No rows found. Copy straight from Excel (tab-separated columns).');askConfirm(`Replace the ${state.badges.length} current pages with ${r.length} new ones?`,()=>{state.badges=r;$('f-bpaste').value='';openBadge=-1;badgeEditor();changed()})};
+
+/* tabs */
+function tab(which){const p1=which==='p1';$('t-p1').setAttribute('aria-selected',p1);$('t-bd').setAttribute('aria-selected',!p1);$('panel-p1').hidden=!p1;$('panel-bd').hidden=p1}
+$('t-p1').onclick=()=>tab('p1');$('t-bd').onclick=()=>tab('bd');
+
+/* ---------- modal ---------- */
+let onOk=null;
+function note(msg,prog){$('m-text').textContent=msg;$('m-prog').style.display=prog==null?'none':'block';$('m-prog').firstElementChild.style.width=(prog||0)+'%';$('m-ok').style.display=prog==null?'':'none';$('m-ok').textContent='Ok';$('modal').style.display='flex';onOk=null;const c=$('m-cancel');if(c)c.remove()}
+function askConfirm(msg,fn){note(msg);onOk=fn;$('m-ok').textContent='Yes';const c=document.createElement('button');c.className='btn';c.id='m-cancel';c.type='button';c.textContent='Cancel';c.style.marginLeft='8px';c.onclick=closeM;$('m-ok').after(c)}
+function closeM(){$('modal').style.display='none';const c=$('m-cancel');if(c)c.remove()}
+$('m-ok').onclick=()=>{const f=onOk;closeM();if(f)f()};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').style.display==='flex'&&$('m-ok').style.display!=='none')closeM()});
+
+/* ---------- photo upload ---------- */
+async function shrink(file,max=1400){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(r,'image/jpeg',.88))}finally{URL.revokeObjectURL(url)}}
+async function takePhoto(file){if(!file||!/^image\//.test(file.type))return;$('photo-msg').textContent='Processing…';
+  try{const blob=await shrink(file);
+    if(assets){try{const r=await assets.upload(blob,{type:'image/jpeg'});state.spot.photoId=r.id;localPhoto='';state.spot.photoY=40;state.spot.photoZoom=100;fillFields();changed();$('photo-msg').textContent='Photo saved.';return}catch(err){console.warn(err)}}
+    localPhoto=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(blob)});state.spot.photoId='';try{localStorage.setItem(KEY+'-photo',localPhoto)}catch(_){}
+    changed();$('photo-msg').textContent='Photo changed (saved in this browser only).';
+  }catch(err){$('photo-msg').textContent='Couldn’t open that image.'}}
+$('f-photo').onchange=e=>{takePhoto(e.target.files[0]);e.target.value=''};
+const pr=document.querySelector('.photo-row');
+pr.addEventListener('dragover',e=>{e.preventDefault()});pr.addEventListener('drop',e=>{e.preventDefault();takePhoto(e.dataTransfer.files[0])});
+
+/* ---------- saving ---------- */
+function status(t){$('status').textContent=t}
+let saveT=0,saving=false,again=false;
+function queueSave(){clearTimeout(saveT);saveT=setTimeout(save,1200);try{localStorage.setItem(KEY,JSON.stringify(state))}catch(_){}}
+async function save(){if(!db||!dbReady){status(db?'':'Saved in this browser');return}
+  if(saving){again=true;return}saving=true;status('Saving…');
+  try{await docRef.set({state:JSON.stringify(state),updated:Date.now()});status('Saved ✓')}catch(e){status('Online save failed — kept in this browser')}
+  saving=false;if(again){again=false;save()}}
+
+/* ---------- backup ---------- */
+function plainDownload(name,data){const b=data instanceof Blob?data:new Blob([data]);const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+const standalone=!window.claude;
+
+$('b-backup').onclick=async()=>{const data=JSON.stringify(state,null,1);if(!downloads&&standalone)return plainDownload('harvest-newsletter-'+state.month+'.json',data);if(!downloads)return note('Download isn’t available in this view. Open the artifact on claude.ai.');try{await downloads.save({filename:'harvest-newsletter-'+state.month+'.json',data})}catch(e){if(e?.code!=='declined')note('Couldn’t download: '+(e?.message||e))}};
+$('f-import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const o=JSON.parse(await f.text());state=merge(clone(DEF),o);renderEditor();changed();note('Backup loaded.')}catch(_){note('That file doesn’t look like a valid backup.')}};
+
+/* ---------- PDF ---------- */
+async function exportPDF(){if(!window.html2canvas||!window.jspdf){return note('The PDF tools are still loading. Try again in a few seconds.')}
+  const btn=$('b-pdf');btn.disabled=true;const pages=pagesHTML();note('Creating PDF… 0/'+pages.length,0);
+  try{await document.fonts.ready;const {jsPDF}=window.jspdf;const pdf=new jsPDF({orientation:'p',unit:'pt',format:'a4',compress:true});const stage=$('stage');
+    for(let i=0;i<pages.length;i++){stage.innerHTML=pages[i];const el=stage.firstElementChild;if(el.classList.contains('p1'))fitMural(el);
+      await Promise.all([...el.querySelectorAll('[style*="background-image"]')].map(n=>new Promise(r=>{const u=(n.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/)||[])[1];if(!u)return r();const im=new Image();im.onload=im.onerror=r;im.src=u})));
+      const c=await html2canvas(el,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false,width:794,height:1123,windowWidth:794});
+      if(i)pdf.addPage('a4','p');pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,595.28,841.89,undefined,'FAST');
+      note(`Creating PDF… ${i+1}/${pages.length}`,(i+1)/pages.length*100)}
+    stage.innerHTML='';const [y,m]=state.month.split('-');const fname=`Harvest Newsletter ${MONTHS[+m-1]||''} ${y||''}.pdf`.replace(/\s+/g,' ');
+    const blob=pdf.output('blob');closeM();
+    if(!downloads&&standalone){plainDownload(fname,blob);return}
+    if(!downloads){note('PDF ready, but downloads aren’t allowed in this view. Open the artifact on claude.ai to download it.');return}
+    try{await downloads.save({filename:fname,data:blob})}catch(e){if(e?.code!=='declined')note('Couldn’t download: '+(e?.message||e?.code||e))}
+  }catch(e){console.error(e);note('Something went wrong creating the PDF: '+(e?.message||e))}
+  finally{btn.disabled=false;$('stage').innerHTML=''}}
+$('b-pdf').onclick=exportPDF;
+
+/* ---------- boot ---------- */
+function start(hot){
+  let restored=false;
+  if(hot&&hot.state){state=merge(clone(DEF),hot.state);restored=true;dirty=true}
+  else{try{const s=localStorage.getItem(KEY);if(s){state=merge(clone(DEF),JSON.parse(s))}}catch(_){}}
+  try{localPhoto=localStorage.getItem(KEY+'-photo')||''}catch(_){}
+  renderEditor();renderPreview();
+  window.claude?.hot?.snapshot?.(()=>({state}));
+  (async()=>{
+    try{downloads=await window.claude?.use?.('downloads')}catch(_){}
+    try{assets=await window.claude?.use?.('assets')}catch(_){}
+    if(!assets)$('photo-msg').textContent='A new photo is saved in this browser only.';
+  })();
+  (async()=>{
+    try{db=await window.claude?.use?.('db')}catch(_){db=null}
+    if(!db){status('Saved in this browser');return}
+    docRef=db.doc('newsletter/current');status('Loading…');
+    const timer=setTimeout(()=>status('No connection to online saving'),10000);
+    try{const snap=await docRef.get();clearTimeout(timer);
+      if(snap.exists&&!dirty){const d=snap.data();try{state=merge(clone(DEF),JSON.parse(d.state));renderEditor();renderPreview()}catch(_){}}
+      dbReady=true;status('Saved ✓');if(dirty)save();
+    }catch(e){clearTimeout(timer);status('Online saving unavailable')}
+  })();
+}
+document.fonts?.ready?.then(()=>schedule());
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
