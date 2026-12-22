@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Harvest Newsletter</title>
-<meta name="claude:search" content="Monthly editor for the Harvest Buffet team newsletter: fill in the MVP, Player in the Spotlight, Rising Star, celebrations wall and the competition chart, plus one badge page per person. The A4 preview updates as you type and everything exports as a PDF to print or share. Works like an internal staff bulletin or employee recognition certificate maker.">
+<meta name="claude:search" content="Monthly editor for the Harvest Buffet team newsletter, with a private team list tab: fill in the MVP, Player in the Spotlight, Rising Star, celebrations wall and the competition chart, plus one badge page per person. The A4 preview updates as you type and everything exports as a PDF to print or share. Works like an internal staff bulletin or employee recognition certificate maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Public+Sans:ital,wght@0,300;0,500;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
@@ -72,12 +72,21 @@ details.sec[open]>summary::after{content:"–"}
 .photo-row .th{width:64px;height:76px;border-radius:8px;background:#ccc center/cover;flex:none}
 input[type=range]{width:100%;accent-color:var(--red)}
 .badges-tools{display:flex;flex-wrap:wrap;gap:6px}
+.priv{background:light-dark(#fbeef1,#3a1c23);border:1px solid light-dark(#f0cfd7,#5a2a35);border-radius:10px;padding:10px 12px;font-size:13.5px}
+.thead,.trow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.95fr) 36px minmax(0,.5fr) 36px;gap:6px;align-items:center}
+.thead{font-size:12px;font-weight:700;color:var(--mute);padding:0 2px}
+.ed #f-tsearch{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--field)}
+.yrs{font-size:12.5px;font-weight:700;color:var(--mute);text-align:center}
+.bc{position:relative}.pend{position:absolute;top:-7px;right:-5px;background:#93001c;color:#fff;font:700 10.5px/1 "Public Sans",sans-serif;border-radius:9px;padding:3px 5px;pointer-events:none}
+.fill{font-size:12px;color:#2e7d4f;font-weight:600;min-height:16px}
+.demo{background:#fff3cd;color:#5c4400;font-size:13px;padding:8px 16px;text-align:center}
 </style>
 <div class="wrap">
 <aside class="ed" id="editor">
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="t-p1" aria-selected="true">Page 1</button>
     <button type="button" role="tab" id="t-bd" aria-selected="false">Badges (<span id="bcount">0</span>)</button>
+    <button type="button" role="tab" id="t-tm" aria-selected="false">Team (<span id="tcount">0</span>)</button>
   </div>
 
   <div id="panel-p1">
@@ -113,6 +122,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
       <label class="f">Title<input type="text" id="f-mt" data-k="mural.title"></label>
       <div id="mural-list" style="display:grid;gap:6px"></div>
       <button type="button" class="add" id="b-madd">+ Add person</button>
+      <button type="button" class="add" id="b-mteam">★ Add next month’s birthdays and anniversaries from Team</button>
       <p class="hint">For "Birthday", type the date as dd/mm (12/12 becomes 12th Dec). For "Work anniv.", type something like "2 years". The wall resizes itself to fit everyone.</p>
       <label class="f">Extra message (optional, use **bold**)<textarea id="f-mn" data-k="mural.note" rows="3"></textarea></label>
     </div></details>
@@ -125,9 +135,21 @@ input[type=range]{width:100%;accent-color:var(--red)}
     </div></details>
   </div>
 
+  <div id="panel-tm" hidden>
+    <div class="priv"><b>Private</b> · This tab is never added to the PDF. When you type a team member’s name on a badge, their birthday, start date and badge number fill in by themselves. “Badges” is their saved total; a red +1 means a badge this month that gets saved when you export the PDF.</div>
+    <input type="text" id="f-tsearch" placeholder="Search the team…" style="margin:10px 0">
+    <div class="thead"><span>Name</span><span>DOB</span><span>Anniversary</span><span>Yrs</span><span title="Badges before this month">Badges</span><span></span></div>
+    <div id="team-list" style="display:grid;gap:6px"></div>
+    <div style="display:flex;gap:6px;margin-top:8px"><button type="button" class="add" id="b-tadd" style="flex:1">+ Add team member</button><button type="button" class="mini" id="b-tsort">Sort A–Z</button><button type="button" class="mini del" id="b-tclear">Clear all</button></div>
+    <details class="sec" style="margin-top:10px"><summary>Paste the team from Excel</summary><div class="in">
+      <p class="hint">One person per line: <b>NAME // DD/MM // MM/YYYY</b> (Excel columns work too). A 4th value is optional: badges so far. Years at Harvest are counted from the current year automatically. “Add / update” updates people already on the list and adds new names. “Replace whole list” swaps the list for what you pasted.</p>
+      <textarea id="f-tpaste" rows="5" placeholder="Name // 14/12 // 03/2023" style="font-family:ui-monospace,monospace;font-size:14px"></textarea>
+      <div class="badges-tools"><button type="button" class="mini" id="b-tpaste">Add / update</button><button type="button" class="mini del" id="b-treplace">Replace whole list</button></div>
+    </div></details>
+  </div>
   <div id="panel-bd" hidden>
     <details class="sec"><summary>Paste several from Excel</summary><div class="in">
-      <p class="hint">Columns in this order: Name · Birthday (dd/mm) · Since · Badges earned · Badge title · Quote · Given by · Badge date (dd/mm/yyyy). A header row is ignored.</p>
+      <p class="hint">Columns in this order: Name · Birthday (dd/mm) · Since · Badges earned · Badge title (one of the 8 options) · Quote · Given by · Badge date (dd/mm/yyyy). A header row is ignored.</p>
       <textarea id="f-bpaste" rows="5" style="font-family:ui-monospace,monospace;font-size:14px"></textarea>
       <div class="badges-tools">
         <button type="button" class="mini" id="b-bappend">Add to the end</button>
@@ -136,8 +158,10 @@ input[type=range]{width:100%;accent-color:var(--red)}
     </div></details>
     <div id="badge-list" style="display:grid;gap:8px"></div>
     <button type="button" class="add" id="b-badd" style="width:100%;margin-top:8px">+ New badge page</button>
+    <button type="button" class="add" id="b-close" style="width:100%;margin-top:8px;border-style:solid">Clear badge pages (start next month)</button>
     <p class="hint" style="margin-top:8px">A new page copies "given by" and the date from the last one, to save time.</p>
   </div>
+<datalist id="team-names"></datalist>
 </aside>
 
 <style>
@@ -262,10 +286,14 @@ const DEF={
     {name:'Name One',type:'birthday',detail:'05/12'},
     {name:'Name Two',type:'anniversary',detail:'2 years'}]},
   chart:{title:'Talking Point Bottle Competition\n(points)',sort:true,raw:'Name A\t40\nName B\t30\nName C\t20\nName D\t10'},
+  team:[],
   badges:[
-    {name:'Team Member',bday:'01/01',since:'01/01/2025',count:'1',title:'Taking good care',quote:'Write the message that came with the badge here.',by:'Manager Name',on:'01/12/2026'}]
+    {name:'Team Member',bday:'01/01',since:'01/2025',count:'1',title:'Takes good care',quote:'Write the message that came with the badge here.',by:'Manager Name',on:'01/12/2026'}]
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
+const TITLES=['Takes good care','Creates fine','Leads with integrity','Lives our values','Builds memorable connections','Own it','Speak up','Takes action'];
+function normTitle(t){const k=String(t||'').trim().toLowerCase().replace(/[^a-z ]/g,'');if(!k)return TITLES[0];if(/^(take|takes|taking) good care$/.test(k))return'Takes good care';return TITLES.find(x=>x.toLowerCase()===k)||String(t).trim()}
+function normBadges(){state.badges.forEach(b=>b.title=normTitle(b.title))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rich=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
@@ -385,21 +413,22 @@ function muralEditor(){$('mural-list').innerHTML=state.mural.items.map((it,i)=>`
   <button type="button" class="mini del" data-mdel="${i}" aria-label="Remove">✕</button></div>`).join('')}
 const BF=[['name','Name','text'],['bday','Birthday (dd/mm)','text'],['since','Since','text'],['count','Badges earned','text'],['title','Badge title','text'],['quote','Quote','area'],['by','Given by','text'],['on','Badge date (dd/mm/yyyy)','text']];
 let openBadge=-1;
-function badgeEditor(){$('badge-list').innerHTML=state.badges.map((b,i)=>`<details class="item" ${openBadge===i?'open':''} data-bi="${i}"><summary class="head" style="cursor:pointer;list-style:none"><b>${i+1}. ${esc(b.name||'no name')}</b><span style="display:flex;gap:4px">
+function badgeEditor(){setTimeout(()=>recount());$('badge-list').innerHTML=state.badges.map((b,i)=>`<details class="item" ${openBadge===i?'open':''} data-bi="${i}"><summary class="head" style="cursor:pointer;list-style:none"><b>${i+1}. ${esc(b.name||'no name')}</b><span style="display:flex;gap:4px">
   <button type="button" class="mini" data-bup="${i}" aria-label="Move up">↑</button><button type="button" class="mini" data-bdup="${i}">Duplicate</button><button type="button" class="mini del" data-bdel="${i}">Delete</button></span></summary>
   <div style="display:grid;gap:8px;margin-top:8px">
-  <div class="row">${BF.filter(f=>f[2]==='text'&&['name','bday','since','count'].includes(f[0])).map(([k,l])=>`<label class="f">${l}<input type="text" id="b-${k}-${i}" data-b="${i}" data-f="${k}" value="${esc(b[k])}"></label>`).join('')}</div>
-  <label class="f">Badge title<input type="text" id="b-title-${i}" data-b="${i}" data-f="title" value="${esc(b.title)}"></label>
+  <div class="row">${BF.filter(f=>f[2]==='text'&&['name','bday','since','count'].includes(f[0])).map(([k,l])=>`<label class="f">${l}<input type="text" id="b-${k}-${i}" data-b="${i}" data-f="${k}" value="${esc(b[k])}"${k==='name'?' list="team-names" autocomplete="off"':''}></label>`).join('')}</div>
+  <div class="fill" id="b-fill-${i}"></div>
+  <label class="f">Badge title<select id="b-title-${i}" data-b="${i}" data-f="title">${(TITLES.includes(b.title)?TITLES:[...TITLES,b.title]).map(t=>`<option${t===b.title?' selected':''}>${esc(t)}</option>`).join('')}</select></label>
   <label class="f">Quote<textarea id="b-quote-${i}" data-b="${i}" data-f="quote" rows="3">${esc(b.quote)}</textarea></label>
   <div class="row"><label class="f">Given by<input type="text" id="b-by-${i}" data-b="${i}" data-f="by" value="${esc(b.by)}"></label><label class="f">Badge date<input type="text" id="b-on-${i}" data-b="${i}" data-f="on" placeholder="dd/mm/yyyy" value="${esc(b.on)}"></label></div>
   </div></details>`).join('')}
-function renderEditor(){fillFields();muralEditor();badgeEditor()}
+function renderEditor(){normBadges();fillFields();muralEditor();badgeEditor();teamEditor();recount()}
 
 function changed(){dirty=true;schedule();queueSave()}
 $('editor').addEventListener('input',e=>{const t=e.target;
   if(t.dataset.k){setP(state,t.dataset.k,t.type==='checkbox'?t.checked:(t.type==='range'?+t.value:t.value));changed();return}
   if(t.dataset.m!==undefined){state.mural.items[+t.dataset.m][t.dataset.f]=t.value;if(t.dataset.f==='type')muralEditor();changed();return}
-  if(t.dataset.b!==undefined){const i=+t.dataset.b;state.badges[i][t.dataset.f]=t.value;if(t.dataset.f==='name'){const s=t.closest('details').querySelector('summary b');s.textContent=`${i+1}. ${t.value||'no name'}`}changed()}
+  if(t.dataset.b!==undefined){const i=+t.dataset.b;state.badges[i][t.dataset.f]=t.value;if(t.dataset.f==='name'){const s=t.closest('details').querySelector('summary b');s.textContent=`${i+1}. ${t.value||'no name'}`;autoFill(i)}changed()}
 });
 $('editor').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
   if(d.mdel!==undefined){state.mural.items.splice(+d.mdel,1);muralEditor();changed()}
@@ -409,20 +438,78 @@ $('editor').addEventListener('click',e=>{const t=e.target.closest('button');if(!
 });
 $('editor').addEventListener('toggle',e=>{const d=e.target;if(d.dataset?.bi!==undefined&&d.open)openBadge=+d.dataset.bi},true);
 $('b-madd').onclick=()=>{state.mural.items.push({name:'',type:'birthday',detail:''});muralEditor();changed();$('m-n-'+(state.mural.items.length-1))?.focus()};
-$('b-badd').onclick=()=>{const last=state.badges[state.badges.length-1]||{};state.badges.push({name:'',bday:'',since:'',count:'1',title:last.title||'',quote:'',by:last.by||'',on:last.on||''});openBadge=state.badges.length-1;badgeEditor();changed();$('b-name-'+openBadge)?.focus()};
-function parseBadges(txt){const out=[];for(const line of String(txt).split(/\r?\n/)){if(!line.trim())continue;const c=line.split('\t').map(x=>x.trim().replace(/^"|"$/g,''));if(/^(name|nome)$/i.test(c[0]))continue;out.push({name:c[0]||'',bday:c[1]||'',since:c[2]||'',count:c[3]||'',title:c[4]||'',quote:c[5]||'',by:c[6]||'',on:c[7]||''})}return out}
-$('b-bappend').onclick=()=>{const r=parseBadges($('f-bpaste').value);if(!r.length)return note('No rows found. Copy straight from Excel (tab-separated columns).');state.badges.push(...r);$('f-bpaste').value='';badgeEditor();changed();note(`${r.length} page(s) added.`)};
+$('b-badd').onclick=()=>{const last=state.badges[state.badges.length-1]||{};state.badges.push({name:'',bday:'',since:'',count:'1',title:last.title||TITLES[0],quote:'',by:last.by||'',on:last.on||''});openBadge=state.badges.length-1;badgeEditor();changed();$('b-name-'+openBadge)?.focus()};
+function parseBadges(txt){const out=[];for(const line of String(txt).split(/\r?\n/)){if(!line.trim())continue;const c=line.split('\t').map(x=>x.trim().replace(/^"|"$/g,''));if(/^(name|nome)$/i.test(c[0]))continue;out.push({name:c[0]||'',bday:c[1]||'',since:c[2]||'',count:c[3]||'',title:normTitle(c[4]),quote:c[5]||'',by:c[6]||'',on:c[7]||''})}return out}
+$('b-bappend').onclick=()=>{const r=parseBadges($('f-bpaste').value);if(!r.length)return note('No rows found. Copy straight from Excel (tab-separated columns).');r.forEach(b=>{const p=findTeam(b.name);if(p){b.bday=b.bday||p.bday;b.since=b.since||p.start}});state.badges.push(...r);$('f-bpaste').value='';badgeEditor();changed();note(`${r.length} page(s) added.`)};
 $('b-breplace').onclick=()=>{const r=parseBadges($('f-bpaste').value);if(!r.length)return note('No rows found. Copy straight from Excel (tab-separated columns).');askConfirm(`Replace the ${state.badges.length} current pages with ${r.length} new ones?`,()=>{state.badges=r;$('f-bpaste').value='';openBadge=-1;badgeEditor();changed()})};
 
+
+/* ---------- team (private, never exported) ---------- */
+/* anniversary is MM/YYYY (also accepts dd/mm/yyyy); years counted from the current year, automatically */
+function parseStart(v){v=String(v||'').trim().toLowerCase();if(!v)return null;
+  const mn=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].findIndex(x=>v.includes(x));
+  let ym=v.match(/(?:^|\D)((?:19|20)\d{2})(?!\d)/);let y=ym?+ym[1]:null;
+  const nums=(ym?v.replace(ym[1],' '):v).match(/\d{1,2}/g)||[];
+  if(!y){const m2=v.match(/^(\d{1,2})\s*[\/.\- ]\s*(\d{2})$/);if(m2)return{m:+m2[1],y:2000+ +m2[2]};return null}
+  let m=mn>=0?mn+1:nums.length>=2?+nums[1]:nums.length===1?+nums[0]:1;if(m<1||m>12)m=nums.map(Number).find(n=>n>=1&&n<=12)||1;return{m,y}}
+const nowYear=()=>new Date().getFullYear();
+function yrsText(v){if(!String(v||'').trim())return'–';const p=parseStart(v);if(!p)return'?';const y=nowYear()-p.y;return y>0?y+'y':'<1y'}
+function parseTeamRows(txt){const rows=[];for(const line of String(txt).split(/\r?\n/)){if(!line.trim())continue;const c=(line.includes('//')?line.split('//'):line.split('\t')).map(x=>x.trim());if(!c[0]||/^(name|nome)$/i.test(c[0]))continue;rows.push({name:c[0],bday:c[1]||'',start:c[2]||'',badges:c[3]!==undefined&&c[3]!==''?parseInt(c[3])||0:undefined})}return rows}
+
+const findTeam=n=>{const k=String(n||'').trim().toLowerCase();return k?state.team.find(p=>p.name.trim().toLowerCase()===k):null};
+function autoFill(i){const b=state.badges[i],p=findTeam(b.name),h=$('b-fill-'+i);if(!p){if(h)h.textContent='';return}
+  b.bday=p.bday;b.since=p.start;const bd=$('b-bday-'+i),sn=$('b-since-'+i);if(bd)bd.value=p.bday;if(sn)sn.value=p.start;recount()}
+function teamNames(){$('team-names').innerHTML=state.team.map(p=>`<option value="${esc(p.name)}"></option>`).join('');$('tcount').textContent=state.team.length}
+function teamEditor(){setTimeout(()=>recount());$('team-list').innerHTML=state.team.map((p,i)=>`<div class="trow" data-ti="${i}">
+  <input type="text" class="tight" id="t-n-${i}" data-t="${i}" data-f="name" placeholder="Name" value="${esc(p.name)}">
+  <input type="text" class="tight" id="t-b-${i}" data-t="${i}" data-f="bday" placeholder="dd/mm" value="${esc(p.bday)}">
+  <input type="text" class="tight" id="t-s-${i}" data-t="${i}" data-f="start" placeholder="mm/yyyy" value="${esc(p.start)}">
+  <span class="yrs" id="t-y-${i}" title="Years at Harvest (from mm/yyyy)">${esc(yrsText(p.start))}</span>
+  <div class="bc"><input type="number" min="0" class="tight" id="t-c-${i}" data-t="${i}" data-f="badges" value="${+p.badges||0}" style="padding:7px 6px;width:100%"><span class="pend" id="t-p-${i}" style="display:none"></span></div>
+  <button type="button" class="mini del" data-tdel="${i}" aria-label="Remove">✕</button></div>`).join('');teamNames();filterTeam()}
+function filterTeam(){const q=$('f-tsearch').value.trim().toLowerCase();document.querySelectorAll('#team-list .trow').forEach(r=>{const p=state.team[+r.dataset.ti];r.style.display=!q||p.name.toLowerCase().includes(q)?'':'none'})}
+$('f-tsearch').addEventListener('input',e=>{e.stopPropagation();filterTeam()});
+$('team-list').addEventListener('input',e=>{const t=e.target;if(t.dataset.t===undefined)return;e.stopPropagation();if(t.dataset.f==='start'){const y=$('t-y-'+t.dataset.t);if(y)y.textContent=yrsText(t.value)}state.team[+t.dataset.t][t.dataset.f]=t.dataset.f==='badges'?Math.max(0,parseInt(t.value)||0):t.value;teamNames();recount();changed()});
+$('team-list').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;const p=state.team[+b.dataset.tdel];askConfirm(`Remove ${p.name||'this person'} from the team list?`,()=>{state.team.splice(+b.dataset.tdel,1);teamEditor();changed()})});
+$('b-tadd').onclick=()=>{state.team.push({name:'',bday:'',start:'',badges:0});teamEditor();changed();$('t-n-'+(state.team.length-1))?.focus()};
+$('b-tsort').onclick=()=>{state.team.sort((a,b)=>a.name.localeCompare(b.name));teamEditor();changed()};
+$('b-tpaste').onclick=()=>{let add=0,upd=0;for(const r of parseTeamRows($('f-tpaste').value)){const ex=findTeam(r.name);if(ex){ex.bday=r.bday||ex.bday;ex.start=r.start||ex.start;if(r.badges!==undefined)ex.badges=r.badges;upd++}else{state.team.push({...r,badges:r.badges||0});add++}}
+  if(!add&&!upd)return note('No rows found. Copy straight from Excel (tab-separated columns).');$('f-tpaste').value='';teamEditor();changed();note(`${add} added, ${upd} updated.`)};
+function nextMonth(){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+1);return{m:d.getMonth()+1,y:d.getFullYear()}}
+$('b-mteam').onclick=()=>{const nm=nextMonth(),ey=nm.y,em=nm.m;let n=0;const has=(name,type)=>state.mural.items.some(i=>i.name.trim().toLowerCase()===name.trim().toLowerCase()&&i.type===type);
+  for(const p of state.team){if(!p.name)continue;const b=dmy(p.bday);if(b&&b.m===em&&!has(p.name,'birthday')){state.mural.items.push({name:p.name,type:'birthday',detail:`${String(b.d).padStart(2,'0')}/${String(b.m).padStart(2,'0')}`});n++}
+    const s=parseStart(p.start);if(s&&s.m===em&&ey-s.y>=1&&!has(p.name,'anniversary')){const y=ey-s.y;state.mural.items.push({name:p.name,type:'anniversary',detail:`${y} year${y>1?'s':''}`});n++}}
+  muralEditor();changed();note(n?`Added ${n} from the team list for ${MONTHS[em-1]}.`:`Nobody new to add for ${MONTHS[em-1]}.`)};
+
+/* badge number = total before this month + this month's pages for that person (no double counting) */
+function recount(){const seen={},pend={};state.badges.forEach((b,i)=>{const p=findTeam(b.name),inp=$('b-count-'+i),h=$('b-fill-'+i);
+  if(p&&b.saved){if(inp){inp.value=b.count;inp.readOnly=true;inp.title='Saved to Team'}if(h)h.textContent=`✓ Saved to Team as badge #${b.count}`}
+  else if(p){const k=p.name.toLowerCase();seen[k]=(seen[k]||0)+1;pend[k]=seen[k];b.count=String((+p.badges||0)+seen[k]);if(inp){inp.value=b.count;inp.readOnly=true;inp.title='Counted from Team'}
+    if(h)h.textContent=`✓ From Team: birthday, start date and badge #${b.count} (+1 waiting to be saved)`}
+  else{if(inp){inp.readOnly=false;inp.title=''}if(h)h.textContent=''}});
+  state.team.forEach((p,i)=>{const el=$('t-p-'+i);if(!el)return;const n=pend[String(p.name).trim().toLowerCase()]||0;el.textContent=n?'+'+n:'';el.style.display=n?'':'none'});schedule()}
+function unsavedHits(){return state.badges.filter(b=>!b.saved&&findTeam(b.name))}
+function saveBadgesToTeam(){const hits=unsavedHits();hits.forEach(b=>{const p=findTeam(b.name);p.badges=(+p.badges||0)+1;b.saved=true});teamEditor();recount();changed();return hits.length}
+$('b-close').onclick=()=>{if(!state.badges.length)return note('There are no badge pages to clear.');const n=unsavedHits().length;
+  askConfirm(`Clear all ${state.badges.length} badge pages to start next month?${n?` ${n} badge(s) were never saved to Team, so they won’t be counted.`:''}`,()=>{state.badges=[];openBadge=-1;badgeEditor();recount();changed()})};
+function choose(msg,opts){return new Promise(res=>{note(msg);$('m-ok').style.display='none';const box=$('m-ok').parentElement;const wrap=document.createElement('div');wrap.id='m-choices';wrap.style.cssText='display:flex;flex-wrap:wrap;gap:8px';
+  opts.forEach(([label,val,main])=>{const b=document.createElement('button');b.type='button';b.className='btn';b.textContent=label;if(main){b.style.background='#93001c';b.style.color='#fff';b.style.borderColor='#93001c'}b.onclick=()=>{wrap.remove();closeM();res(val)};wrap.appendChild(b)});box.appendChild(wrap);wrap.firstChild.focus()})}
+
+let teamUndo=null;
+$('b-tclear').onclick=()=>{if(!state.team.length)return note('The team list is already empty.');askConfirm(`Delete all ${state.team.length} people from the team list?`,()=>{teamUndo=clone(state.team);state.team=[];teamEditor();recount();changed();undoNote()})};
+$('b-treplace').onclick=()=>{const rows=parseTeamRows($('f-tpaste').value).map(r=>({...r,badges:r.badges||0}));
+  if(!rows.length)return note('No rows found. Copy straight from Excel (tab-separated columns).');
+  askConfirm(`Replace the ${state.team.length} people on the list with these ${rows.length}?`,()=>{teamUndo=clone(state.team);state.team=rows;$('f-tpaste').value='';teamEditor();recount();changed();undoNote()})};
+function undoNote(){note('Done. Changed your mind?');$('m-ok').textContent='Undo';onOk=()=>{if(teamUndo){state.team=teamUndo;teamUndo=null;teamEditor();recount();changed()}};const c=document.createElement('button');c.className='btn';c.id='m-cancel';c.type='button';c.textContent='Keep it';c.style.marginLeft='8px';c.onclick=closeM;$('m-ok').after(c)}
 /* tabs */
-function tab(which){const p1=which==='p1';$('t-p1').setAttribute('aria-selected',p1);$('t-bd').setAttribute('aria-selected',!p1);$('panel-p1').hidden=!p1;$('panel-bd').hidden=p1}
-$('t-p1').onclick=()=>tab('p1');$('t-bd').onclick=()=>tab('bd');
+function tab(w){for(const k of['p1','bd','tm']){$('t-'+k).setAttribute('aria-selected',k===w);$('panel-'+k).hidden=k!==w}}
+$('t-p1').onclick=()=>tab('p1');$('t-bd').onclick=()=>tab('bd');$('t-tm').onclick=()=>tab('tm');
 
 /* ---------- modal ---------- */
 let onOk=null;
 function note(msg,prog){$('m-text').textContent=msg;$('m-prog').style.display=prog==null?'none':'block';$('m-prog').firstElementChild.style.width=(prog||0)+'%';$('m-ok').style.display=prog==null?'':'none';$('m-ok').textContent='Ok';$('modal').style.display='flex';onOk=null;const c=$('m-cancel');if(c)c.remove()}
 function askConfirm(msg,fn){note(msg);onOk=fn;$('m-ok').textContent='Yes';const c=document.createElement('button');c.className='btn';c.id='m-cancel';c.type='button';c.textContent='Cancel';c.style.marginLeft='8px';c.onclick=closeM;$('m-ok').after(c)}
-function closeM(){$('modal').style.display='none';const c=$('m-cancel');if(c)c.remove()}
+function closeM(){$('modal').style.display='none';$('m-choices')?.remove();const c=$('m-cancel');if(c)c.remove()}
 $('m-ok').onclick=()=>{const f=onOk;closeM();if(f)f()};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').style.display==='flex'&&$('m-ok').style.display!=='none')closeM()});
 
@@ -470,7 +557,10 @@ async function exportPDF(){if(!window.html2canvas||!window.jspdf){return note('T
     try{await downloads.save({filename:fname,data:blob})}catch(e){if(e?.code!=='declined')note('Couldn’t download: '+(e?.message||e?.code||e))}
   }catch(e){console.error(e);note('Something went wrong creating the PDF: '+(e?.message||e))}
   finally{btn.disabled=false;$('stage').innerHTML=''}}
-$('b-pdf').onclick=exportPDF;
+$('b-pdf').onclick=async()=>{const hits=unsavedHits();
+  if(hits.length){const names=[...new Set(hits.map(b=>findTeam(b.name).name))];const v=await choose(`Save this month’s badges to the Team tab before exporting? This adds +1 to: ${names.join(', ')}.`,[['Save and export','save',true],['Export without saving','skip'],['Cancel','cancel']]);
+    if(v==='cancel')return;if(v==='save'){saveBadgesToTeam()}}
+  exportPDF()};
 
 /* ---------- boot ---------- */
 function start(hot){
