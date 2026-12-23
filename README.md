@@ -12,7 +12,7 @@ It's a single page (`index.html`). Fill in the fields on the left and the A4 pre
 ## Quick tips
 
 - **Team tab (private, never in the PDF):** keep a list of the team as `NAME // DD/MM // MM/YYYY` (one per line, a 4th value is optional for badges so far). Typing a name on a badge fills in the birthday, start date and badge number. A red +1 shows on the Team tab until you choose **Save and export** when exporting the PDF. A button on Page 1 adds next month's birthdays and work anniversaries to the celebrations wall.
-- **Badge titles:** pick from the dropdown (Takes good care, Creates fine, Leads with integrity, Lives our values, Builds memorable connections, Own it, Speak up, Takes action).
+- **Badge titles:** pick from the dropdown (Takes good care, Creates fun, Leads with integrity, Lives our values, Builds memorable connections, Own it, Speak up, Takes action).
 - **Chart:** copy the two columns (name and points) from Excel and paste them into the chart box.
 - **Badges:** paste many people at once from Excel, in this column order: Name · Birthday (dd/mm) · Since · Badges earned · Badge title · Quote · Given by · Badge date (dd/mm/yyyy).
 - **Dates:** written as `26/03` or `23/11/2026`, they turn into "26th of March" and "23rd of November 2026".

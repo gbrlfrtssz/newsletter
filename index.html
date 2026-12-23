@@ -30,7 +30,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .top .btn.main{background:#fff;color:var(--red);border-color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
 #status{font-size:12.5px;opacity:.85}
-.wrap{display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);gap:0;min-height:calc(100vh - 60px)}
+.wrap{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:0;min-height:calc(100vh - 60px)}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top">
@@ -73,7 +73,7 @@ details.sec[open]>summary::after{content:"–"}
 input[type=range]{width:100%;accent-color:var(--red)}
 .badges-tools{display:flex;flex-wrap:wrap;gap:6px}
 .priv{background:light-dark(#fbeef1,#3a1c23);border:1px solid light-dark(#f0cfd7,#5a2a35);border-radius:10px;padding:10px 12px;font-size:13.5px}
-.thead,.trow{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.7fr) minmax(0,.95fr) 36px minmax(0,.5fr) 36px;gap:6px;align-items:center}
+.thead,.trow{display:grid;grid-template-columns:minmax(0,1fr) 72px 88px 36px 60px 36px;gap:6px;align-items:center}
 .thead{font-size:12px;font-weight:700;color:var(--mute);padding:0 2px}
 .ed #f-tsearch{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--field)}
 .yrs{font-size:12.5px;font-weight:700;color:var(--mute);text-align:center}
@@ -291,8 +291,8 @@ const DEF={
     {name:'Team Member',bday:'01/01',since:'01/2025',count:'1',title:'Takes good care',quote:'Write the message that came with the badge here.',by:'Manager Name',on:'01/12/2026'}]
 };
 const clone=o=>JSON.parse(JSON.stringify(o));
-const TITLES=['Takes good care','Creates fine','Leads with integrity','Lives our values','Builds memorable connections','Own it','Speak up','Takes action'];
-function normTitle(t){const k=String(t||'').trim().toLowerCase().replace(/[^a-z ]/g,'');if(!k)return TITLES[0];if(/^(take|takes|taking) good care$/.test(k))return'Takes good care';return TITLES.find(x=>x.toLowerCase()===k)||String(t).trim()}
+const TITLES=['Takes good care','Creates fun','Leads with integrity','Lives our values','Builds memorable connections','Own it','Speak up','Takes action'];
+function normTitle(t){const k=String(t||'').trim().toLowerCase().replace(/[^a-z ]/g,'');if(!k)return TITLES[0];if(/^(take|takes|taking) good care$/.test(k))return'Takes good care';if(/^creates? (fine|fun)$/.test(k))return'Creates fun';return TITLES.find(x=>x.toLowerCase()===k)||String(t).trim()}
 function normBadges(){state.badges.forEach(b=>b.title=normTitle(b.title))}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
