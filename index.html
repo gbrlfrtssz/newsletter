@@ -30,7 +30,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .top .btn.main{background:#fff;color:var(--red);border-color:#fff}
 .btn:disabled{opacity:.55;cursor:wait}
 #status{font-size:12.5px;opacity:.85}
-.wrap{display:grid;grid-template-columns:minmax(0,500px) minmax(0,1fr);gap:0;min-height:calc(100vh - 60px)}
+.wrap{display:grid;grid-template-columns:minmax(0,580px) minmax(0,1fr);gap:0;min-height:calc(100vh - 60px)}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top">
@@ -73,7 +73,9 @@ details.sec[open]>summary::after{content:"–"}
 input[type=range]{width:100%;accent-color:var(--red)}
 .badges-tools{display:flex;flex-wrap:wrap;gap:6px}
 .priv{background:light-dark(#fbeef1,#3a1c23);border:1px solid light-dark(#f0cfd7,#5a2a35);border-radius:10px;padding:10px 12px;font-size:13.5px}
-.thead,.trow{display:grid;grid-template-columns:minmax(0,1fr) 72px 88px 36px 60px 36px;gap:6px;align-items:center}
+.trow input{padding-left:7px!important;padding-right:7px!important}
+.ed .trow input[data-f=name]{font-size:14.5px}.ed .trow input[data-f=name].long{font-size:12.5px}
+.thead,.trow{display:grid;grid-template-columns:minmax(0,1fr) 66px 84px 34px 56px 36px;gap:6px;align-items:center}
 .thead{font-size:12px;font-weight:700;color:var(--mute);padding:0 2px}
 .ed #f-tsearch{width:100%;font-size:16px;padding:9px 10px;border-radius:9px;border:1px solid var(--line);background:var(--field)}
 .yrs{font-size:12.5px;font-weight:700;color:var(--mute);text-align:center}
@@ -461,7 +463,7 @@ function autoFill(i){const b=state.badges[i],p=findTeam(b.name),h=$('b-fill-'+i)
   b.bday=p.bday;b.since=p.start;const bd=$('b-bday-'+i),sn=$('b-since-'+i);if(bd)bd.value=p.bday;if(sn)sn.value=p.start;recount()}
 function teamNames(){$('team-names').innerHTML=state.team.map(p=>`<option value="${esc(p.name)}"></option>`).join('');$('tcount').textContent=state.team.length}
 function teamEditor(){setTimeout(()=>recount());$('team-list').innerHTML=state.team.map((p,i)=>`<div class="trow" data-ti="${i}">
-  <input type="text" class="tight" id="t-n-${i}" data-t="${i}" data-f="name" placeholder="Name" value="${esc(p.name)}">
+  <input type="text" id="t-n-${i}" data-t="${i}" data-f="name" placeholder="Name" title="${esc(p.name)}" class="tight${String(p.name).length>30?' long':''}" value="${esc(p.name)}">
   <input type="text" class="tight" id="t-b-${i}" data-t="${i}" data-f="bday" placeholder="dd/mm" value="${esc(p.bday)}">
   <input type="text" class="tight" id="t-s-${i}" data-t="${i}" data-f="start" placeholder="mm/yyyy" value="${esc(p.start)}">
   <span class="yrs" id="t-y-${i}" title="Years at Harvest (from mm/yyyy)">${esc(yrsText(p.start))}</span>
@@ -469,7 +471,7 @@ function teamEditor(){setTimeout(()=>recount());$('team-list').innerHTML=state.t
   <button type="button" class="mini del" data-tdel="${i}" aria-label="Remove">✕</button></div>`).join('');teamNames();filterTeam()}
 function filterTeam(){const q=$('f-tsearch').value.trim().toLowerCase();document.querySelectorAll('#team-list .trow').forEach(r=>{const p=state.team[+r.dataset.ti];r.style.display=!q||p.name.toLowerCase().includes(q)?'':'none'})}
 $('f-tsearch').addEventListener('input',e=>{e.stopPropagation();filterTeam()});
-$('team-list').addEventListener('input',e=>{const t=e.target;if(t.dataset.t===undefined)return;e.stopPropagation();if(t.dataset.f==='start'){const y=$('t-y-'+t.dataset.t);if(y)y.textContent=yrsText(t.value)}state.team[+t.dataset.t][t.dataset.f]=t.dataset.f==='badges'?Math.max(0,parseInt(t.value)||0):t.value;teamNames();recount();changed()});
+$('team-list').addEventListener('input',e=>{const t=e.target;if(t.dataset.t===undefined)return;e.stopPropagation();if(t.dataset.f==='start'){const y=$('t-y-'+t.dataset.t);if(y)y.textContent=yrsText(t.value)}if(t.dataset.f==='name')t.classList.toggle('long',t.value.length>30);state.team[+t.dataset.t][t.dataset.f]=t.dataset.f==='badges'?Math.max(0,parseInt(t.value)||0):t.value;teamNames();recount();changed()});
 $('team-list').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;const p=state.team[+b.dataset.tdel];askConfirm(`Remove ${p.name||'this person'} from the team list?`,()=>{state.team.splice(+b.dataset.tdel,1);teamEditor();changed()})});
 $('b-tadd').onclick=()=>{state.team.push({name:'',bday:'',start:'',badges:0});teamEditor();changed();$('t-n-'+(state.team.length-1))?.focus()};
 $('b-tsort').onclick=()=>{state.team.sort((a,b)=>a.name.localeCompare(b.name));teamEditor();changed()};
