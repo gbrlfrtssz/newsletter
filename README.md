@@ -1,6 +1,6 @@
 # Harvest Newsletter
 
-Version 1.4
+Version 1.5
 
 Monthly team newsletter editor for Harvest Buffet, The Star Gold Coast.
 
@@ -12,6 +12,8 @@ It's a single page (`index.html`). Fill in the fields on the left and the A4 pre
 - **Badge pages:** one page per person who got a badge (name, birthday, since, badges earned, latest badge, quote, given by, date).
 
 - **Message tab:** writes the group chat message from what is in the newsletter. It is never added to the PDF.
+
+- **QR CODE tab:** an A4 poster that sends people to your votes form, with its own PDF and JPG export. No code comes with this copy: paste the link of your form or attach the picture of its QR code.
 
 ## Quick tips
 

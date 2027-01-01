@@ -7,7 +7,7 @@
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="claude:search" content="Monthly editor for the Harvest Buffet team newsletter, with a private team list tab and a tab that writes the group chat message: save the link of your votes form and count the MVP votes, fill in the Player in the Spotlight, Rising Star, celebrations wall and the competition chart, plus one badge page per person. Each month is saved as its own edition and can be opened again. The A4 preview updates as you type and everything exports as a PDF to print or share. Works like an internal staff bulletin or employee recognition certificate maker.">
+<meta name="claude:search" content="Monthly editor for the Harvest Buffet team newsletter, with a private team list tab and a tab that writes the group chat message: save the link of your votes form and count the MVP votes, fill in the Player in the Spotlight, Rising Star, celebrations wall and the competition chart, plus one badge page per person. A QR code tab makes an A4 poster that sends people to the votes form. Each month is saved as its own edition and can be opened again. The A4 preview updates as you type and everything exports as a PDF to print or share. Works like an internal staff bulletin or employee recognition certificate maker.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;1,400;1,600;1,700&family=Public+Sans:ital,wght@0,300;0,500;0,700;0,800;1,700;1,800&display=swap" rel="stylesheet">
@@ -37,7 +37,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 @media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}}
 </style>
 <header class="top">
-  <h1>Harvest Newsletter <small>v1.4</small></h1>
+  <h1>Harvest Newsletter <small>v1.5</small></h1>
   <div class="acts">
     <span id="status"></span>
     <button class="btn" id="b-backup" type="button">Backup .json</button>
@@ -53,7 +53,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .tabs{display:flex;gap:6px;margin-bottom:12px}
 .tabs button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;font-weight:700}
 .tabs button[aria-selected=true]{background:var(--red);color:#fff;border-color:var(--red)}
-@media(max-width:560px){.tabs{gap:4px}.tabs button{font-size:13px;padding:0 3px;white-space:nowrap}}
+@media(max-width:560px){.tabs{flex-wrap:wrap;gap:6px}.tabs button{flex:1 1 30%;white-space:nowrap}}
 .ed #x-text{min-height:420px;line-height:1.5}
 .ck{display:flex;gap:10px;align-items:center;min-height:40px;font-size:14.5px}.ck input{width:20px;height:20px;accent-color:var(--red);flex:none}
 .btn.red{background:#93001c;border-color:#93001c;color:#fff}
@@ -102,6 +102,7 @@ input[type=range]{width:100%;accent-color:var(--red)}
     <button type="button" role="tab" id="t-bd" aria-selected="false">Badges (<span id="bcount">0</span>)</button>
     <button type="button" role="tab" id="t-tm" aria-selected="false">Team (<span id="tcount">0</span>)</button>
     <button type="button" role="tab" id="t-msg" aria-selected="false">Message</button>
+    <button type="button" role="tab" id="t-qr" aria-selected="false">QR CODE</button>
   </div>
 
   <div id="panel-p1">
@@ -177,6 +178,16 @@ input[type=range]{width:100%;accent-color:var(--red)}
     <button type="button" class="add" id="b-badd" style="width:100%;margin-top:8px">+ New badge page</button>
     <button type="button" class="add" id="b-close" style="width:100%;margin-top:8px;border-style:solid">Clear badge pages</button>
     <p class="hint" style="margin-top:8px">A new page copies "given by" and the date from the last one, to save time.</p>
+  </div>
+  <div id="panel-qr" hidden>
+    <div class="priv"><b>Poster for the votes form</b> · It has its own export and is never added to the newsletter PDF.</div>
+    <div style="display:grid;gap:10px;margin-top:12px">
+      <p id="q-say" role="status" style="margin:0;font-weight:700"></p>
+      <label class="f">Link to the votes form<input type="text" id="q-link" inputmode="url" placeholder="https://forms…"></label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn" id="q-save" style="flex:1">Use this link</button><label class="btn" for="q-file" style="flex:1;text-align:center;white-space:nowrap">Attach QR image</label><input type="file" id="q-file" accept="image/*" hidden></div>
+      <p class="hint">The picture of the QR code from your form works too. The app reads the code and draws it again, sharp.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button type="button" class="btn red" id="q-pdf" style="flex:1">Export PDF</button><button type="button" class="btn red" id="q-jpg" style="flex:1">Export JPG</button></div>
+    </div>
   </div>
   <div id="panel-msg" hidden>
     <div class="priv"><b>For the group chat</b> · This tab is never added to the PDF. The message writes itself from what is in the newsletter.</div>
@@ -266,6 +277,19 @@ input[type=range]{width:100%;accent-color:var(--red)}
 .p1 .val{position:absolute;bottom:100%;left:0;right:0;text-align:center;font:700 11.5px "Public Sans",Arial,sans-serif;color:#93001c;margin-bottom:3px}
 .p1 .lab{position:absolute;top:100%;left:50%;margin-top:7px;white-space:nowrap;font-size:12.5px;color:#444;transform-origin:100% 50%;transform:translateX(-100%) rotate(-35deg)}
 
+.qp{display:block;font-family:"Public Sans",Arial,sans-serif;padding:34px 30px 0;text-align:center;position:relative}
+.qp .tp{display:flex;justify-content:space-between;font-size:13px;font-weight:700;letter-spacing:2.5px;color:#93001c;margin-bottom:14px}
+.qp .red{position:relative;height:868px;background:#93001c;border-radius:26px;overflow:hidden;color:#fff;padding-top:46px}
+.qp .bg{position:absolute;color:#a3001f;line-height:1}
+.qp .mo{position:relative;display:inline-block;border:2px solid #f2b9c5;color:#fbe3e8;border-radius:26px;padding:8px 24px;font-size:20px;font-weight:700;letter-spacing:4px}
+.qp h2{position:relative;margin:16px 0 4px;font-size:96px;line-height:1;font-weight:800;letter-spacing:-1px;color:#fff}
+.qp .vh{position:relative;font-size:42px;font-weight:300;letter-spacing:9px;margin:0 0 30px;padding-left:9px;color:#fff;line-height:1.1}
+.qp .qr{position:relative;width:484px;height:484px;margin:0 auto;background:#fff;border-radius:30px;padding:38px}
+.qp .qr img{display:block;width:100%;height:100%;object-fit:contain}.qp .qr p{margin:0;padding-top:150px;color:#93001c;font-size:26px;font-weight:700;line-height:1.3}
+.qp .st{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:18px}
+.qp .st div{background:#f7e6ea;border-radius:18px;padding:18px 12px}
+.qp .st b{display:block;color:#93001c;font-size:25px;font-weight:800;line-height:1.15}.qp .st span{display:block;font-size:16px;color:#6b3a45;margin-top:4px;font-weight:500}
+.qp .ft{margin-top:20px;font-size:17px;font-weight:700;color:#93001c}
 .bp{align-items:center;font-family:"Public Sans",Arial,sans-serif;padding-top:40px}
 .bp .btop{width:734px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;letter-spacing:2.5px;color:#93001c;margin-bottom:12px}
 .bp .hd{position:relative;width:734px;height:220px;background:#93001c;border-radius:22px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -346,6 +370,7 @@ const fmtBday=s=>{const p=dmy(s);return p&&p.m>=1&&p.m<=12?`${ord(p.d)} of ${MON
 const fmtOn=s=>{const p=dmy(s);return p&&p.m>=1&&p.m<=12?`${ord(p.d)} of ${MONTHS[p.m-1]}${p.y?' '+p.y:''}`:String(s||'')};
 const quoteIt=s=>{s=String(s).trim();if(!s)return'';return /^["“]/.test(s)?s:`“${s}”`};
 
+let curTab='p1';
 let state=clone(DEF);
 let localPhoto='';            // data URL when assets are unavailable (kept only in this browser)
 let photoBlobURL='';
@@ -439,14 +464,14 @@ function fitMural(pg){const mu=pg.querySelector('.mu');if(!mu)return;const ph=pg
 /* ---------- preview ---------- */
 let scale=.7;
 function fitScale(){const w=$('preview').clientWidth-32;scale=Math.min(1,Math.max(.3,w/794))}
-function renderPreview(){fitScale();const pages=pagesHTML();
-  $('sheets').innerHTML=pages.map((h,i)=>`<div class="sheet" style="width:${794*scale}px;height:${1123*scale}px"><span class="num">${i===0?'Newsletter':'Badge · '+esc(state.badges[i-1].name||'no name')}</span>${h.replace('<div class="page','<div style="transform:scale('+scale+')" class="page')}</div>`).join('');
+function renderPreview(){fitScale();const qr=curTab==='qr',pages=qr?[qrPage()]:pagesHTML();
+  $('sheets').innerHTML=pages.map((h,i)=>`<div class="sheet" style="width:${794*scale}px;height:${1123*scale}px"><span class="num">${qr?'QR code poster':i===0?'Newsletter':'Badge · '+esc(state.badges[i-1].name||'no name')}</span>${h.replace('<div class="page','<div style="transform:scale('+scale+')" class="page')}</div>`).join('');
   document.querySelectorAll('#sheets .p1').forEach(fitMural);
   $('pcount').textContent=pages.length+(pages.length===1?' page':' pages');
   $('bcount').textContent=state.badges.length;
   document.querySelectorAll('.nm').forEach(e=>e.textContent=state.spot.name||'Name');
   $('photo-th').style.backgroundImage=`url('${photoURL()}')`;
-  renderMsg();voteWatch();renderVotes();
+  renderMsg();voteWatch();renderVotes();renderQr();
 }
 let raf=0;const schedule=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(renderPreview)};
 const pvObs=new ResizeObserver(()=>{const old=scale;fitScale();if(Math.abs(old-scale)>.005)schedule()});pvObs.observe($('preview'));
@@ -664,8 +689,8 @@ $('x-copy').onclick=async()=>{const box=$('x-text');let ok=false;try{await navig
   $('x-copy').textContent=ok?'Copied ✓':'Text selected, copy it by hand';clearTimeout(copyT);copyT=setTimeout(()=>$('x-copy').textContent='Copy message',2200)};
 
 /* tabs */
-function tab(w){for(const k of['p1','bd','tm','msg']){$('t-'+k).setAttribute('aria-selected',k===w);$('panel-'+k).hidden=k!==w}}
-$('t-p1').onclick=()=>tab('p1');$('t-bd').onclick=()=>tab('bd');$('t-tm').onclick=()=>tab('tm');$('t-msg').onclick=()=>tab('msg');
+function tab(w){curTab=w;for(const k of['p1','bd','tm','msg','qr']){$('t-'+k).setAttribute('aria-selected',k===w);$('panel-'+k).hidden=k!==w}schedule()}
+$('t-p1').onclick=()=>tab('p1');$('t-bd').onclick=()=>tab('bd');$('t-tm').onclick=()=>tab('tm');$('t-msg').onclick=()=>tab('msg');$('t-qr').onclick=()=>tab('qr');
 
 /* ---------- modal ---------- */
 let onOk=null;
@@ -736,6 +761,49 @@ $('b-pdf').onclick=async()=>{const sel=await pickPages();if(!sel)return;
   if(hits.length){const names=[...new Set(hits.map(b=>findTeam(b.name).name))];const v=await choose(`Save these badges to the Team tab before exporting? This adds +1 to: ${names.join(', ')}.`,[['Save and export','save',true],['Export without saving','skip'],['Cancel','cancel']]);
     if(v==='cancel')return;if(v==='save'){saveBadgesToTeam(hits)}}
   exportPDF(sel)};
+
+/* ---------- QR code poster ----------
+   qr = {links:{'YYYY-MM':link}, img:{k,data}}. The month is the one people vote for now: the edition month.
+   Saved in qr/current, or in this browser. Libraries load only when needed: qrcode-generator 2.0.4 (MIT), jsQR 1.4.0 (Apache 2.0). */
+const QR_LIB='https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js',QR_READ='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+let qr={links:{},img:null},qrPic={link:'',url:''},qrBusy=false;
+const qrFix=o=>({links:o&&typeof o.links==='object'&&o.links||{},img:o?.img?.data?o.img:null});
+try{qr=qrFix(JSON.parse(localStorage.getItem(KEY+'-qr')))}catch(_){}
+const libs={};const lib=u=>libs[u]||(libs[u]=new Promise((ok,no)=>{const t=document.createElement('script');t.src=u;t.onload=ok;t.onerror=()=>{delete libs[u];no(Error('library'))};document.head.appendChild(t)}));
+async function qrLoad(){try{const s=await db.doc('qr/current').get();if(s.exists){qr=qrFix(s.data());schedule()}}catch(_){}}
+async function qrSave(){try{localStorage.setItem(KEY+'-qr',JSON.stringify(qr))}catch(_){}if(db&&dbReady){status('Saving…');try{await db.doc('qr/current').set(clone(qr));status('Saved ✓')}catch(_){status('Online save failed — kept in this browser')}}}
+function qrDraw(link){const q=qrcode(0,'M');q.addData(link,'Byte');q.make();const n=q.getModuleCount(),m=Math.ceil(1000/n),c=document.createElement('canvas');c.width=c.height=n*m;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,n*m,n*m);x.fillStyle='#1d1a1b';
+  for(let a=0;a<n;a++)for(let b=0;b<n;b++)if(q.isDark(a,b))x.fillRect(b*m,a*m,m,m);return c.toDataURL('image/png')}
+/* picture for the open month, or '' while there is none */
+function qrSrc(){const k=state.month,l=qr.links[k];if(!l)return qr.img?.k===k&&/^data:image\//.test(qr.img.data)?qr.img.data:'';if(qrPic.link===l)return qrPic.url;
+  if(window.qrcode){try{qrPic={link:l,url:qrDraw(l)}}catch(_){qrPic={link:l,url:''}}return qrPic.url}
+  lib(QR_LIB).then(schedule,()=>{$('q-say').textContent='Couldn’t load the QR tool. Check your connection.'});return''}
+function qrPage(){const src=qrSrc(),m=+String(state.month||'').slice(5),mon=m?MONTHS[m-1].toUpperCase():'THIS MONTH';
+  return`<div class="page qp"><div class="tp"><span>HARVEST BUFFET</span><span>THE STAR GOLD COAST</span></div><div class="red"><span class="bg" style="left:-60px;top:-50px;font-size:330px">★</span><span class="bg" style="right:-80px;top:330px;font-size:380px">★</span><span class="bg" style="left:-50px;bottom:-60px;font-size:240px">★</span><div class="mo">${mon}</div><h2>MVP VOTES</h2><p class="vh">HERE</p><div class="qr">${src?`<img alt="QR code of the votes form" src="${esc(src)}">`:qr.links[state.month]?'':'<p>Add the QR code<br>for this month</p>'}</div></div><div class="st"><div><b>Scan</b><span>Open your camera</span></div><div><b>Nominate</b><span>Pick a great teammate</span></div><div><b>Say why</b><span>Tell us what they did</span></div></div><div class="ft">★ Your vote is confidential ★</div></div>`}
+function renderQr(){if(curTab!=='qr'||qrBusy)return;const k=state.month,l=qr.links[k]||'',src=qrSrc(),n=okMonth(k)?monName(k):'This month';
+  $('q-say').textContent=src?`${n} votes: ready to print.`:l?'Drawing the QR code…':`Add the ${n} QR code.`;if(document.activeElement!==$('q-link'))$('q-link').value=l;$('q-pdf').disabled=$('q-jpg').disabled=!src}
+function qrSet(link){for(const k of Object.keys(qr.links))if(k<prevKey(state.month))delete qr.links[k];qr.links[state.month]=link;if(qr.img?.k===state.month)qr.img=null;qrSave();schedule()}
+$('q-save').onclick=()=>{const v=$('q-link').value.trim();if(!okMonth(state.month))return note('Choose the edition month first.');if(!/^https?:\/\/\S+$/i.test(v)||v.length>1500)return note('That link doesn’t look right. It should start with https://');$('q-link').blur();qrSet(v)};
+$('q-file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(!okMonth(state.month))return note('Choose the edition month first.');const k=state.month;qrBusy=true;$('q-say').textContent='Reading the code…';
+  try{const im=new Image(),u=URL.createObjectURL(f);await new Promise((ok,no)=>{im.onload=ok;im.onerror=()=>no(Error('picture'));im.src=u});
+    const pic=w=>{const z=w/Math.max(im.naturalWidth,im.naturalHeight),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*z));c.height=Math.max(1,Math.round(im.naturalHeight*z));const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);return c};
+    let got='';try{await lib(QR_READ);for(const w of[Math.min(1600,Math.max(im.naturalWidth,im.naturalHeight)),1000,600,1600]){const c=pic(w),d=c.getContext('2d').getImageData(0,0,c.width,c.height),q=jsQR(d.data,c.width,c.height);if(q?.data){got=q.data.trim();break}}}catch(_){}
+    if(state.month!==k)return;
+    if(/^https?:\/\/\S+$/i.test(got))qrSet(got);
+    else{delete qr.links[k];qr.img={k,data:pic(600).toDataURL('image/jpeg',.9)};qrSave();note('I couldn’t read a link in that picture, so the poster uses it as it is. Test it with your phone before you print.')}
+    URL.revokeObjectURL(u);
+  }catch(_){note('That picture couldn’t be opened. Try a PNG or JPG.')}finally{qrBusy=false;schedule()}};
+async function qrExport(kind){if(!qrSrc())return;if(!window.html2canvas||(kind==='pdf'&&!window.jspdf))return note('The export tools are still loading. Try again in a few seconds.');
+  const bs=[$('q-pdf'),$('q-jpg')];qrBusy=true;bs.forEach(b=>b.disabled=true);note('Creating the poster…',30);
+  try{await document.fonts.ready;const stage=$('stage');stage.innerHTML=qrPage();const el=stage.firstElementChild;await Promise.all([...el.querySelectorAll('img')].map(i=>i.decode().catch(()=>{})));
+    const c=await html2canvas(el,{scale:3,backgroundColor:'#ffffff',logging:false,width:794,height:1123,windowWidth:794});let blob;
+    if(kind==='pdf'){const{jsPDF}=window.jspdf,p=new jsPDF({orientation:'p',unit:'pt',format:'a4',compress:true});p.addImage(c.toDataURL('image/jpeg',.94),'JPEG',0,0,595.28,841.89,undefined,'FAST');blob=p.output('blob')}
+    else blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.94));
+    const name=`Harvest MVP QR ${monName(state.month,true)}.${kind}`;closeM();
+    if(!downloads&&standalone)return plainDownload(name,blob);if(!downloads)return note('Downloads aren’t allowed in this view. Open the artifact on claude.ai to download it.');
+    try{await downloads.save({filename:name,data:blob})}catch(e){if(e?.code!=='declined')note('Couldn’t download: '+(e?.message||e?.code||e))}
+  }catch(e){console.error(e);note('Something went wrong creating the poster: '+(e?.message||e))}finally{$('stage').innerHTML='';qrBusy=false;schedule()}}
+$('q-pdf').onclick=()=>qrExport('pdf');$('q-jpg').onclick=()=>qrExport('jpg');
 
 /* ---------- editions: one per month ----------
    newsletter/current holds the open edition plus Team, Message and vote choices (shared by every month).
@@ -864,7 +932,7 @@ function start(hot){
     if(!db){status('Saved in this browser');return}
     docRef=db.doc('newsletter/current');status('Loading…');
     const timer=setTimeout(()=>status('No connection to online saving'),10000);
-    edsLoad();
+edsLoad();qrLoad();
     try{const snap=await docRef.get();clearTimeout(timer);
       if(snap.exists&&!dirty){const d=snap.data();try{state=merge(clone(DEF),JSON.parse(d.state));renderEditor();renderPreview()}catch(_){}}
       dbReady=true;status('Saved ✓');voteWatch();renderVotes();if(dirty)save();
