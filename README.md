@@ -1,6 +1,6 @@
 # Harvest Newsletter
 
-Version 1.5
+Version 1.6
 
 Monthly team newsletter editor for Harvest Buffet, The Star Gold Coast.
 
@@ -24,6 +24,7 @@ It's a single page (`index.html`). Fill in the fields on the left and the A4 pre
 - **Chart:** copy the two columns (name and points) from Excel and paste them into the chart box.
 - **Badges:** paste many people at once from Excel, in this column order: Name · Birthday (dd/mm) · Since · Badges earned · Badge title · Quote · Given by · Badge date (dd/mm/yyyy).
 - **Dates:** written as `26/03` or `23/11/2026`, they turn into "26th of March" and "23rd of November 2026".
+- **Online version (when it runs in Claude):** the fields wait until the latest version arrives. If this device has edits that never got online, it asks which version to keep.
 - **Saving:** your work saves in the browser. Use **Backup .json** to keep a copy of every month and **Load backup** to bring it back. Photos are not in the backup.
 
 ## Run it
